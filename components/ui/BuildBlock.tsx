@@ -20,6 +20,8 @@ export interface BuildBlockProps {
   subtitle: string;
   /** Extra classes, e.g. an initial playful rotation (straightened on hover). */
   className?: string;
+  /** Enable the hover lift/straighten (default true; false for the drag stage). */
+  hover?: boolean;
   children?: ReactNode;
 }
 
@@ -35,15 +37,17 @@ export function BuildBlock({
   title,
   subtitle,
   className = "",
+  hover = true,
   children,
 }: BuildBlockProps) {
   const look = LOOK[color];
   const style = { "--sh": look.shadow, background: look.bg } as CSSProperties;
+  const hoverCls = hover ? "hover:-translate-y-2 hover:rotate-0" : "";
 
   return (
     <div
       style={style}
-      className={`group relative select-none rounded-[22px] px-4 pb-5 pt-6 text-center shadow-[0_12px_0_var(--sh)] transition-transform duration-200 hover:-translate-y-2 hover:rotate-0 ${look.text} ${className}`}
+      className={`group relative select-none rounded-[22px] px-4 pb-5 pt-6 text-center shadow-[0_12px_0_var(--sh)] transition-transform duration-200 ${hoverCls} ${look.text} ${className}`}
     >
       {/* Stud knobs (decorative LEGO top), tinted to match the face. */}
       <div

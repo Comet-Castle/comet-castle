@@ -1,34 +1,21 @@
 import { howWeBuild } from "@/lib/content";
 import { COLORS } from "@/lib/constants";
-import { BuildBlock } from "@/components/ui/BuildBlock";
 import { Container } from "@/components/ui/Container";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { ScrollReveal } from "@/components/interactions/ScrollReveal";
 import { SprinkleField } from "@/components/interactions/SprinkleField";
+import { BlockStage } from "@/components/interactions/BlockStage";
+import { DesktopOnly } from "@/components/interactions/DesktopOnly";
 
 /** Sprinkle palette for the dark section (white + brand yellow/red). */
 const SPRINKLE_COLORS: readonly string[] = ["#ffffff", COLORS.yellow, COLORS.red];
 
 /**
- * Per-index playful rotations for the static grid (straightened on hover via
- * BuildBlock's `hover:rotate-0`). Phase 3's drag stage ignores these.
- */
-const ROTATIONS = [
-  "rotate-[-3deg]",
-  "rotate-[4deg]",
-  "rotate-[-2deg]",
-  "rotate-[3deg]",
-  "rotate-[-4deg]",
-  "rotate-[2deg]",
-  "rotate-[-3deg]",
-];
-
-/**
  * HowWeBuild — the dark navy section ("Grab a block, let's play.").
  *
- * Renders the seven "how we build" blocks as a responsive static grid in Phase
- * 2. Phase 3 swaps this for the interactive drag-and-snap stage (desktop
- * pointer only); this grid remains the touch / reduced-motion fallback.
+ * Renders the heading + copy, a touch-gated "drag me" cue (hidden on touch per
+ * the locked decisions), and `BlockStage`, which is interactive on lg+ desktop
+ * and a static grid everywhere else.
  */
 export function HowWeBuild() {
   return (
@@ -48,22 +35,17 @@ export function HowWeBuild() {
             </strong>{" "}
             {howWeBuild.ledeSuffix}
           </p>
-          <p className="mt-3.5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-yellow">
-            ✦ {howWeBuild.hint}
-          </p>
+          {/* "drag me" cue — desktop pointer + motion only (hidden on touch). */}
+          <DesktopOnly>
+            <p className="mt-3.5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-yellow">
+              ✦ {howWeBuild.hint}
+            </p>
+          </DesktopOnly>
         </ScrollReveal>
 
         <ScrollReveal delay={0.1}>
-          <div className="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
-            {howWeBuild.blocks.map((block, i) => (
-              <BuildBlock
-                key={block.id}
-                color={block.color}
-                title={block.title}
-                subtitle={block.subtitle}
-                className={ROTATIONS[i % ROTATIONS.length]}
-              />
-            ))}
+          <div className="mt-10">
+            <BlockStage />
           </div>
         </ScrollReveal>
       </Container>

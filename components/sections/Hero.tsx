@@ -1,18 +1,33 @@
+"use client";
+
+import { useRef } from "react";
 import type { CSSProperties } from "react";
 import { hero } from "@/lib/content";
 import { Brick } from "@/components/ui/Brick";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { SprinkleField } from "@/components/interactions/SprinkleField";
+import { useFinePointer, useReducedMotion } from "@/lib/hooks/useMediaQuery";
+import { useTossPhysics } from "@/lib/hooks/useTossPhysics";
 
 /**
- * Hero — the top section.
+ * Hero — the top section with the tossable `<h1>`.
  *
- * Cream background, eyebrow label, the tossable `<h1>` ("Websites built brick by
- * brick."), supporting copy, and two CTAs. In Phase 1 the heading words are
- * static (each wrapped in an `inline-block` span ready to become draggable in
- * Phase 3). The "grab the words & toss them" hint is deferred to Phase 3.
+ * On desktop pointer devices with motion allowed, each heading word is grabbable
+ * and tossable (physics in `useTossPhysics`); a "grab the words" hint shows
+ * beforehand and a "Rebuild the hero" button appears once words are loose. On
+ * touch devices or under reduced motion the heading is static and the cues are
+ * hidden entirely (decision: toys are desktop-pointer-only).
+ *
+ * The words always render (SEO/AT-readable); only the playful transform layer
+ * is added on top.
  */
 export function Hero() {
+  const h1Ref = useRef<HTMLHeadingElement>(null);
+  const fine = useFinePointer();
+  const reduced = useReducedMotion();
+  const enabled = fine && !reduced;
+  const { loose, rebuild } = useTossPhysics(h1Ref, enabled);
+
   const [w0, w1, w2, w3, w4] = hero.words;
   // White text-stroke gives the cutout "sticker" look from the mockup.
   const sticker = {
@@ -23,20 +38,33 @@ export function Hero() {
   return (
     <section id="top" className="relative">
       <SprinkleField count={46} seed={11} />
+
       <div className="relative z-10 mx-auto flex min-h-[68vh] max-w-[940px] flex-col items-center justify-center px-6 py-20 text-center md:min-h-[76vh] md:py-24">
         <SectionLabel accent="blue">{hero.eyebrow}</SectionLabel>
 
         <h1
+          ref={h1Ref}
           style={sticker}
           className="mt-4 font-display text-5xl font-extrabold leading-[0.92] tracking-tight text-navy sm:text-7xl md:text-[96px]"
         >
-          {/* Each word is its own inline-block — Phase 3 makes these tossable. */}
-          <span className="inline-block">{w0}</span>{" "}
-          <span className="inline-block">{w1}</span>
+          {/* Each word is its own inline-block; `useTossPhysics` makes them
+              grabbable on desktop. The text stays in the DOM either way. */}
+          <span data-toss-word className="inline-block">
+            {w0}
+          </span>{" "}
+          <span data-toss-word className="inline-block">
+            {w1}
+          </span>
           <br />
-          <span className="inline-block">{w2}</span>{" "}
-          <span className="inline-block">{w3}</span>{" "}
-          <span className="inline-block text-red">{w4}</span>
+          <span data-toss-word className="inline-block">
+            {w2}
+          </span>{" "}
+          <span data-toss-word className="inline-block">
+            {w3}
+          </span>{" "}
+          <span data-toss-word className="inline-block text-red">
+            {w4}
+          </span>
         </h1>
 
         <p className="mt-6 max-w-xl font-body text-lg text-muted md:text-xl">
@@ -50,6 +78,20 @@ export function Hero() {
           <Brick color="navy" variant="outline" href={hero.secondaryCta.href}>
             {hero.secondaryCta.label}
           </Brick>
+        </div>
+
+        {/* Toss hint / rebuild — desktop pointer + motion only (hidden on touch). */}
+        <div className="mt-6 flex min-h-[42px] flex-wrap items-center justify-center gap-4">
+          {enabled && !loose && (
+            <span className="select-none font-body text-[13px] font-bold text-[#b4aea1]">
+              ✦ {hero.tossHint}
+            </span>
+          )}
+          {enabled && loose && (
+            <Brick color="yellow" size="sm" onClick={rebuild}>
+              ↺ Rebuild the hero
+            </Brick>
+          )}
         </div>
       </div>
     </section>
