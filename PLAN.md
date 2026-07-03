@@ -145,16 +145,21 @@ drag blocks and they snap together. Both degrade correctly under reduced motion 
 2. **`lib/mailgun.ts`** — `'server-only'` Mailgun client wrapper reading env vars; a
    `sendContactEmail(payload)` function returning a typed result. **Never imported on the client.**
 3. **`app/api/contact/route.ts`** — `POST` handler: parse JSON → zod validate (400 on error) →
-   honeypot check (silent 200) → rate limit (in-memory or Upstash) → call Mailgun → return JSON
-   `{ ok }` or structured errors. Handle Mailgun failures with a 502 + friendly message.
+   honeypot check (silent 200) → verify Cloudflare Turnstile token server-side (400 on fail) →
+   rate limit (in-memory) → call Mailgun → return JSON `{ ok }` or structured errors. Handle
+   Mailgun failures with a 502 + friendly message.
 4. **`Contact` form wiring** — progressive enhancement: plain `<form method="post">` works
    without JS; with JS, `fetch('/api/contact')` and drive the 🎨 `_setupSubmit` animation
    (bouncing dots → green "Sent! ✓" → reset). Show field-level errors from the zod result.
-   Wire the honeypot (visually hidden, `autocomplete="off"`, `tabindex=-1`).
-5. **Local Mailgun test:** set `.env.local` with a test domain/key; verify a submission delivers.
+   Wire the honeypot (visually hidden, `autocomplete="off"`, `tabindex=-1`). Render the
+   Cloudflare Turnstile widget (site key from `NEXT_PUBLIC_TURNSTILE_SITE_KEY`); submit its token
+   with the form.
+5. **Local test:** add real Mailgun + Turnstile keys to `.env.local`; verify a submission
+   delivers to the inbox and that Turnstile validates.
 
-⚠️ **Mailgun credentials are deferred** (no domain/keys yet). Develop with Mailgun's sandbox
-or a mock until keys are provided; the route handler still ships behind the same interface.
+⚠️ **Mailgun is configured** (domain + DNS verified) — we just integrate the API. For local dev,
+   drop the keys into `.env.local` when you have them; the route handler otherwise returns a
+   clearly-marked "not configured" state. Get the Turnstile site/secret pair from Cloudflare.
 
 ✅ **Gate:** Submitting the form sends a real email; invalid input shows inline errors; honeypot
 silently absorbs bots; reduced-motion still shows a (non-animated) success state.
@@ -207,14 +212,21 @@ errors.
 - **Production domain:** `cometcastle.ca` (owned). Use as canonical URL + OG.
 - **Contact email:** `hello@cometcastle.ca` (live).
 - **Portfolio (data-driven registry, easy to extend):** `Concept Wraps` (WordPress, conceptwraps.ca), `3D Vector` (WordPress, 3dvector.store), `adrianbradley.ca` (React). _Harbour & Co and Northlight dropped._ See AGENTS §3 "Projects registry".
-- **Mailgun:** credentials deferred — sandbox/mock for dev, real keys added before production.
+- **Mailgun:** already configured (domain + DNS verified). Integrate the API via env; dev can
+  use a stub locally until real keys are added.
+- **Build decisions (locked):**
+  - **A11y = progressive enhancement** — signature toys are desktop-pointer-only and fully
+    disabled (static fallback) on touch + reduced-motion; interaction cues are **hidden** on touch.
+  - **Spam = honeypot + Cloudflare Turnstile** (keys via env).
+  - **Backup storage = email-only at launch** (Upstash optional, later).
+  - **Portfolio = placeholder art now**; real screenshots swapped in later.
 
 ## Remaining flags
 
-- ⚠️ **Mailgun sending domain + `CONTACT_TO`/`CONTACT_FROM`** still TBD (needed before the form
-  goes live; dev proceeds with a stub).
-- 📸 **Project visuals:** using mock placeholder art + the URLs above for now; real screenshots
-  can be swapped in during Phase 1/2.
+- 🔑 **Mailgun creds for local dev** still TBD (domain/DNS already done); add real keys to
+  `.env.local` when ready. Production keys go in Vercel env vars.
+- 🔒 **Turnstile site/secret keys** needed before the form goes live (Cloudflare dashboard).
+- 📸 **Project visuals:** mock placeholder art for now; real screenshots swapped in later.
 - **Scope reaffirmed (do not build unless asked):** analytics, intro loader, easter egg.
 
 ## Suggested commit cadence

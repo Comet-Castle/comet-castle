@@ -35,7 +35,8 @@ a primary triad of blue/red/yellow, hand-drawn wavy seams, and playful confetti.
 | Confetti       | **canvas-confetti** (lightweight, for click bursts)           |
 | Fonts          | **next/font** — Google Fonts: `Baloo 2` (display), `Hanken Grotesk` (body) |
 | Form validation| **zod** (shared schema, client + server)                      |
-| Email          | **Mailgun** via `mailgun.js`, called from a Next.js Route Handler |
+| Email          | **Mailgun** via `mailgun.js` (already configured), called from a Next.js Route Handler |
+| Anti-spam      | **Cloudflare Turnstile** + honeypot (keys via env)            |
 | Quality        | ESLint, Prettier                                              |
 | Deploy         | **Vercel**                                                    |
 
@@ -167,12 +168,20 @@ re-implement the shadow math per button.
 
 This site is animation- and interaction-heavy, so a11y must be deliberate:
 
-- **`prefers-reduced-motion`**: every decorative animation must degrade gracefully. Provide a
-  shared `useReducedMotion()` hook and branch: reduce/replace toss physics, marquee, sprinkles,
-  carousel auto-advance, confetti. The page must remain fully usable and readable with motion off.
-- **Keyboard**: all interactive elements (carousel prev/next, draggable blocks, carousel dots,
-  form) operable via keyboard. Draggable items get a keyboard alternative (e.g., arrow keys or
-  buttons) — do not rely on pointer drag alone.
+- **Interaction philosophy (DECIDED): progressive enhancement.** Semantic content — the `<h1>`
+  text, the "how we build" blocks, all copy — always renders and stays SEO/AT-readable. Motion
+  only applies CSS transforms; it never removes text from the DOM. The playful layer (hero
+  word-toss, drag-snap blocks, confetti, carousel auto-advance) is an enhancement the page is
+  complete and usable without.
+- **Toys are desktop-pointer-only.** The free-drag toys activate **only** on pointer (mouse)
+  desktop devices with motion allowed. On **touch devices** and under **`prefers-reduced-motion`**
+  they are disabled entirely (static fallback) via a shared `useReducedMotion()` hook + a
+  `(pointer: coarse)` media check. On touch devices also **hide the interaction cues** ("✦ grab
+  the words & toss them", "drag me — snap us together", the "Rebuild the hero" button) — don't
+  just disable the behavior, remove the invitation.
+- **Keyboard**: all real controls (nav links, carousel prev/next + dots, the form + submit) are
+  fully keyboard-operable with visible focus. The free-drag toys are **not** keyboard-focusable
+  and intentionally have no keyboard alternative — static content is the accessible baseline.
 - **Semantics**: use `<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`, real `<form>` and
   `<button>`/`<a>` elements. One `<h1>`; logical heading order.
 - **ARIA & labels**: label every form control, give the carousel `role="region"` with an
@@ -211,15 +220,22 @@ non-trivial — port carefully and **comment the math**:
 Also port (simpler): `SprinkleField` (floating dots), `ConfettiBurst` (canvas-confetti on
 interactive clicks), `ScrollReveal` (Motion `whileInView`), `Marquee` (CSS animation).
 
-## 8. Environment & Mailgun
+## 8. Environment, Mailgun & anti-spam
 
 Secrets live in `.env.local` (dev) and Vercel project env vars (prod). **Never commit secrets.**
-The contact Route Handler (`app/api/contact/route.ts`) is the **only** place Mailgun is called —
-it must be server-only (`import "server-only"`), validate input with the shared zod schema, and
-never expose the API key to the client.
 
-Anti-spam: include a **honeypot field** and a **basic rate limit** (in-memory or Upstash) to stay
-within Vercel free limits. Validate and return structured JSON errors for the form to render.
+- **Mailgun is already configured** (sending domain + DNS verified). We only integrate the API:
+  `mailgun.js`, called server-side from the contact Route Handler (`app/api/contact/route.ts`) —
+  the only place it's used. It must `import "server-only"`, validate input with the shared zod
+  schema, and never expose the API key to the client.
+- **Anti-spam (decided): honeypot + Cloudflare Turnstile.** The Turnstile **site key** is public
+  (exposed to the client via `NEXT_PUBLIC_TURNSTILE_SITE_KEY`); the **secret** is server-only
+  (`TURNSTILE_SECRET_KEY`). Verify the token server-side before sending. Add a lightweight
+  **rate limit** (in-memory; note it's per-instance on serverless) to discourage abuse within
+  Vercel free limits.
+- **Backup storage: email-only at launch.** Submissions are delivered by email only. An optional
+  Upstash Redis backup can be wired in later if lost-email resilience is wanted.
+- Validate and return **structured JSON errors** for the form to render inline.
 
 ## 9. Performance budget
 
