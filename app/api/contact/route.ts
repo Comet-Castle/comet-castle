@@ -1,33 +1,15 @@
 import { NextResponse } from "next/server";
 import { contactSchema } from "@/lib/validation";
 import { isMailgunConfigured, sendContactEmail } from "@/lib/mailgun";
+import { rateLimited } from "@/lib/ratelimit";
 
 // mailgun fetch + Buffer need the Node runtime (not Edge).
 export const runtime = "nodejs";
-
-/** In-memory rate limiting (per serverless instance). NOTE: resets on cold
- *  start and doesn't share state across instances — a lightweight first line of
- *  defense; Turnstile is the real spam gate. */
-const RATE_LIMIT = 5;
-const RATE_WINDOW = 10 * 60 * 1000; // 10 minutes
-const hits = new Map<string, { count: number; first: number }>();
 
 /** Extract the client IP from the Vercel-provided forwarded-for header. */
 function clientIp(req: Request): string {
   const fwd = req.headers.get("x-forwarded-for");
   return (fwd?.split(",")[0] ?? "unknown").trim();
-}
-
-/** Record a hit and return true if the IP exceeds the limit within the window. */
-function rateLimited(ip: string): boolean {
-  const now = Date.now();
-  const entry = hits.get(ip);
-  if (!entry || now - entry.first > RATE_WINDOW) {
-    hits.set(ip, { count: 1, first: now });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > RATE_LIMIT;
 }
 
 /** True when the caller is a browser navigating (no-JS), vs our fetch (JSON). */
@@ -144,8 +126,8 @@ export async function POST(req: Request) {
     }
   }
 
-  // 5) Rate limit.
-  if (rateLimited(clientIp(req))) {
+  // 5) Rate limit (Upstash when configured, else in-memory — see lib/ratelimit).
+  if (await rateLimited(clientIp(req))) {
     return respond(
       req,
       { ok: false, message: "Too many submissions. Please try again shortly." },

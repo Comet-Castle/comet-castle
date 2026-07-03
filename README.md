@@ -69,6 +69,9 @@ reference/    # Original mockup (source of truth for design)
   drag/snap blocks, confetti) are **desktop-pointer-only**, with static fallbacks elsewhere.
 - WCAG AA contrast verified for body/secondary text; the carousel has a live slide
   announcement; skip link + landmarks are in place.
+- **Security headers** (CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`,
+  `Permissions-Policy`) are set via `next.config.ts`. The contact route rate-limits
+  (Upstash Redis when configured, else in-memory).
 
 ## Deployment (Vercel)
 

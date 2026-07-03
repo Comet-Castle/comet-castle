@@ -31,6 +31,13 @@ export interface ContactEmailInput {
   message: string;
 }
 
+/** Strip characters that could break email headers/body (newlines, tabs,
+ *  angle brackets) and cap length. The HTTP API mostly negates header injection,
+ *  but this is belt-and-suspenders for the subject line. */
+function clean(s: string): string {
+  return s.replace(/[\r\n\t<>]/g, " ").trim().slice(0, 200);
+}
+
 /**
  * Send a contact submission through Mailgun.
  *
@@ -40,6 +47,8 @@ export interface ContactEmailInput {
 export async function sendContactEmail(
   input: ContactEmailInput,
 ): Promise<MailgunSendResult> {
+  const name = clean(input.name);
+  const company = input.company ? clean(input.company) : "";
   const key = process.env.MAILGUN_API_KEY;
   const domain = process.env.MAILGUN_DOMAIN;
   // Default US host; EU accounts override via MAILGUN_HOST.
@@ -51,10 +60,10 @@ export async function sendContactEmail(
     return { ok: false, message: "Mailgun is not configured." };
   }
 
-  const subject = `New website inquiry from ${input.name}`;
+  const subject = `New website inquiry from ${name}`;
   const text = [
-    `Name: ${input.name}`,
-    input.company ? `Company: ${input.company}` : null,
+    `Name: ${name}`,
+    company ? `Company: ${company}` : null,
     `Email: ${input.email}`,
     "",
     input.message,
