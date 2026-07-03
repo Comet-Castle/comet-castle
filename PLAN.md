@@ -46,6 +46,9 @@ to static equivalents so we can review layout/copy first.
    with: `Concept Wraps` (WordPress, conceptwraps.ca, accent blue), `3D Vector` (WordPress,
    3dvector.store, accent red), `adrianbradley.ca` (React, accent yellow). Keep the mockup's CSS
    placeholder visuals for now; real screenshots can drop in per project.
+
+   > **Copy is provisional (WIP).** Keep every string in `lib/content.ts`; mark undecided copy
+   > with `// TODO(copy)` sentinels so it can be finalized later without touching components.
 2. **`components/ui/`** — finish primitives: `Brick` (variant by color, sizes `sm`/default, as
    `button` or `a`), `SectionLabel` (the `.cap` uppercase mono label with the ✦), `BrowserFrame`
    (the chrome shell reused by the carousel).

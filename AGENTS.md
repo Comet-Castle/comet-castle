@@ -72,6 +72,17 @@ public/                 # favicon, og images, static assets
 reference/              # Original mockup + decoded copy (READ ONLY)
 ```
 
+### Copy is provisional — edit it in ONE place
+
+**All site copy is a work-in-progress.** It lives **only** in `lib/content.ts` (brand strings, hero
+words, section headings/blurbs, ticker words, the "how we build" blocks, contact + footer text,
+and the `projects` array). Nothing is hardcoded inside components. Consequences:
+
+- Revising wording is a single-file change — components re-render automatically.
+- Never sprinkle placeholder copy into JSX. If a value isn't decided yet, put a clearly-marked
+  `// TODO(copy)` sentinel in `lib/content.ts` and reference it, so nothing ships as a literal.
+- When copy is final, no component or styling work is needed — just update `lib/content.ts`.
+
 ### Componentization rules
 
 - **One concern per component.** Sections own layout; interactions own behavior; `ui/` owns
