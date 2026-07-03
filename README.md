@@ -7,6 +7,9 @@ A faithful, modern rebuild of `mockup.html` as a **Next.js 15** (App Router) app
 content (no CMS). The contact form is powered by the **Mailgun API**. Built to deploy on
 **Vercel**.
 
+**Production domain:** <https://cometcastle.ca> · **Contact:** hello@cometcastle.ca ·
+**Portfolio:** Concept Wraps, 3D Vector.
+
 ## Quick start
 
 ```bash

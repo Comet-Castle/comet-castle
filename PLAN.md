@@ -39,8 +39,10 @@ to static equivalents so we can review layout/copy first.
 
 **Tasks**
 1. **`lib/content.ts`** — centralize ALL hardcoded content: brand name/emails, nav links, hero
-   copy + the tossable words, the four work projects (`Concept Wraps`/Next.js, `3D Vector`/React,
-   `Harbour & Co`/WordPress, `Northlight`/Next.js — each with url + accent color), ticker words,
+   copy + the tossable words, the **two** work projects (`Concept Wraps`/Next.js,
+   `3D Vector`/React — each with url + accent color). _Harbour & Co and Northlight were dropped._
+   For now keep the mockup's CSS placeholder visuals + URLs (`conceptwraps.ca`, `3dvector.store`);
+   real screenshots can drop in later. Also store ticker words,
    the seven "how we build" blocks (label + subtitle + color), contact copy, footer copy.
 2. **`components/ui/`** — finish primitives: `Brick` (variant by color, sizes `sm`/default, as
    `button` or `a`), `SectionLabel` (the `.cap` uppercase mono label with the ✦), `BrowserFrame`
@@ -51,7 +53,7 @@ to static equivalents so we can review layout/copy first.
    "Websites built brick by brick." (last word red), supporting paragraph, two CTAs, and the
    "grab the words & toss them" hint row. **Static for now** (words not draggable yet).
 5. **`Work`** section wrapper — 🎨 ~442–486. Sand background, heading "Swipe the shelf.",
-   placeholder for the wavy divider and carousel. Render the four projects as a **responsive
+   placeholder for the wavy divider and carousel. Render the two projects as a **responsive
    static grid** of `BrowserFrame` cards as the mobile/SSR fallback.
 6. **`Ticker`** — 🎨 the rotated yellow marquee ribbon "DESIGN ✦ BUILD ✦ SHIP ✦ HOST ✦ SECURE ✦ SCALE".
    Use a CSS keyframe for now (dup content x2, `translateX(-50%)`).
@@ -146,9 +148,8 @@ drag blocks and they snap together. Both degrade correctly under reduced motion 
    Wire the honeypot (visually hidden, `autocomplete="off"`, `tabindex=-1`).
 5. **Local Mailgun test:** set `.env.local` with a test domain/key; verify a submission delivers.
 
-⚠️ **Decision needed (before this phase):** which Mailgun **sending domain** and the
-`CONTACT_TO`/`CONTACT_FROM` addresses. If no verified domain yet, we can stub with Mailgun's
-sandbox for local testing.
+⚠️ **Mailgun credentials are deferred** (no domain/keys yet). Develop with Mailgun's sandbox
+or a mock until keys are provided; the route handler still ships behind the same interface.
 
 ✅ **Gate:** Submitting the form sends a real email; invalid input shows inline errors; honeypot
 silently absorbs bots; reduced-motion still shows a (non-animated) success state.
@@ -196,14 +197,19 @@ errors.
 
 ---
 
-## Open questions / flags
+## Resolved decisions
 
-- ⚠️ **Mailgun domain & addresses** needed before Phase 4 (sandbox works for dev meanwhile).
-- ⚠️ **Project list accuracy:** are `Concept Wraps`, `3D Vector`, `Harbour & Co`, `Northlight`
-  real portfolio items with real URLs/thumbnails, or keep as mock placeholders? (Affects whether
-  we add real screenshots in Phase 1/2.)
-- ⚠️ **Real email/phone:** `hello@cometcastle.ca` and any contact details — confirm they're live.
-- ⚠️ **`cometcastle.ca` domain:** is it owned/where it points (affects canonical URL + OG).
+- **Production domain:** `cometcastle.ca` (owned). Use as canonical URL + OG.
+- **Contact email:** `hello@cometcastle.ca` (live).
+- **Portfolio:** `Concept Wraps` (Next.js) + `3D Vector` (React) only. _Dropped: Harbour & Co, Northlight._
+- **Mailgun:** credentials deferred — sandbox/mock for dev, real keys added before production.
+
+## Remaining flags
+
+- ⚠️ **Mailgun sending domain + `CONTACT_TO`/`CONTACT_FROM`** still TBD (needed before the form
+  goes live; dev proceeds with a stub).
+- 📸 **Project visuals:** using mock placeholder art + the URLs above for now; real screenshots
+  can be swapped in during Phase 1/2.
 - **Scope reaffirmed (do not build unless asked):** analytics, intro loader, easter egg.
 
 ## Suggested commit cadence

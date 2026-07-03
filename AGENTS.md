@@ -12,6 +12,13 @@ rebuilt on Next.js. The design language is **neobrutalist / toy-block (LEGO-like
 "paper" backgrounds, bold rounded display type, hard offset shadows that read as 3D bricks,
 a primary triad of blue/red/yellow, hand-drawn wavy seams, and playful confetti.
 
+**Project facts**
+
+- **Production domain:** `https://cometcastle.ca` (owned) → use as canonical + OpenGraph URL.
+- **Contact email:** `hello@cometcastle.ca` (live).
+- **Portfolio (real):** `Concept Wraps` (Next.js), `3D Vector` (React). _Harbour & Co and Northlight are NOT used._
+- **Mailgun:** credentials deferred; use sandbox/mock for dev until real keys are supplied.
+
 - **No CMS.** All copy and data is hardcoded in a single source-of-truth module (`lib/content.ts`).
 - **Static content** with a single dynamic piece: the contact form, sent through the **Mailgun API**.
 - **Hosting target:** Vercel (free/low cost). The site is almost entirely static; only the form
