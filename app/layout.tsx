@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Baloo_2, Hanken_Grotesk } from "next/font/google";
 import { ConfettiBurst } from "@/components/interactions/ConfettiBurst";
+import { site } from "@/lib/content";
 import "./globals.css";
 
 /**
@@ -26,17 +27,68 @@ const hanken = Hanken_Grotesk({
   display: "swap",
 });
 
-/** Default metadata (extended per-section + OG in Phase 5). */
+const DESCRIPTION =
+  "Comet Castle is a boutique web studio. We design, build, and run unique, eye-catching sites on modern platforms.";
+
+/** Site-wide metadata. The OG/Twitter images come from the file conventions
+ *  (opengraph-image.tsx / twitter-image.tsx) and are wired automatically. */
 export const metadata: Metadata = {
-  metadataBase: new URL("https://cometcastle.ca"),
-  title: "Comet Castle — Websites built brick by brick.",
-  description:
-    "Comet Castle is a boutique web studio. We design, build, and run unique, eye-catching sites on modern platforms.",
+  metadataBase: new URL(site.url),
+  title: {
+    default: "Comet Castle — Websites built brick by brick.",
+    template: "%s — Comet Castle",
+  },
+  description: DESCRIPTION,
+  applicationName: site.name,
+  authors: [{ name: site.name }],
+  keywords: [
+    "web design",
+    "web development",
+    "Next.js",
+    "WordPress",
+    "React",
+    "boutique web studio",
+    "Comet Castle",
+  ],
+  openGraph: {
+    title: "Comet Castle — Websites built brick by brick.",
+    description: DESCRIPTION,
+    url: site.url,
+    siteName: site.name,
+    locale: "en_CA",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Comet Castle — Websites built brick by brick.",
+    description: DESCRIPTION,
+  },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
+  alternates: { canonical: "/" },
+};
+
+/** Theme colour + colour scheme (Next 16 expects this in a `viewport` export). */
+export const viewport: Viewport = {
+  themeColor: "#FCFBF7",
+  colorScheme: "light",
+};
+
+/** Structured data for rich results (ProfessionalService). */
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  name: site.name,
+  description: DESCRIPTION,
+  url: site.url,
+  email: site.email,
+  slogan: "Websites built brick by brick.",
+  areaServed: "CA",
 };
 
 /**
  * Root layout. Applies both font CSS variables to <html> so the @theme
- * font tokens resolve everywhere. Kept as a Server Component.
+ * font tokens resolve everywhere. Includes a skip link, JSON-LD, and the
+ * global confetti behaviour.
  */
 export default function RootLayout({
   children,
@@ -46,7 +98,22 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${baloo.variable} ${hanken.variable}`}>
       <body>
+        {/* Structured data */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+
+        {/* Skip link for keyboard users */}
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-navy focus:px-4 focus:py-2 focus:font-display focus:font-bold focus:text-cream"
+        >
+          Skip to content
+        </a>
+
         {children}
+
         {/* Global, desktop-pointer-only click celebration. Renders nothing. */}
         <ConfettiBurst />
       </body>

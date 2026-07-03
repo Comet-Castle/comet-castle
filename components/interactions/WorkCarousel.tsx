@@ -147,11 +147,17 @@ export function WorkCarousel() {
   return (
     <div
       className="relative"
+      role="region"
+      aria-label="Selected work"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
+      {/* Screen-reader announcement of the current slide. */}
+      <p className="sr-only" aria-live="polite">
+        Now showing project {index + 1} of {n}: {current.name} ({current.tech})
+      </p>
       <div className="relative">
         <BrowserFrame url={typed} dotColors={DOT_TRIOS[index % DOT_TRIOS.length]}>
           <div className="relative h-[300px] sm:h-[380px] md:h-[400px]">
@@ -163,7 +169,7 @@ export function WorkCarousel() {
                 className={`absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${ACCENT_BG[p.accent]}`}
                 style={{ opacity: i === index ? 1 : 0 }}
               >
-                <span className={`font-mono text-[13px] font-semibold ${ACCENT_INK[p.accent]}`}>
+                <span aria-hidden="true" className={`font-mono text-[13px] font-semibold ${ACCENT_INK[p.accent]}`}>
                   ◇ {p.name.toLowerCase()}
                 </span>
               </div>

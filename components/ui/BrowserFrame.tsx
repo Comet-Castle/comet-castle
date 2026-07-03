@@ -39,7 +39,7 @@ export function BrowserFrame({ url, dotColors, children, className = "" }: Brows
     >
       <div className="flex items-center gap-2 px-2 pb-3">
         <TrafficLights colors={dotColors} />
-        <span className="ml-2 flex flex-1 items-center gap-2 rounded-[9px] bg-[#f4f2ec] px-3.5 py-1.5 font-mono text-[13px] font-semibold text-[#8f9aac]">
+        <span className="ml-2 flex flex-1 items-center gap-2 rounded-[9px] bg-[#f4f2ec] px-3.5 py-1.5 font-mono text-[13px] font-semibold text-[#4d5868]">
           <span className="text-[#3aa76d]" aria-hidden="true">
             🔒
           </span>

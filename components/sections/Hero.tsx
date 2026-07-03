@@ -83,7 +83,7 @@ export function Hero() {
         {/* Toss hint / rebuild — desktop pointer + motion only (hidden on touch). */}
         <div className="mt-6 flex min-h-[42px] flex-wrap items-center justify-center gap-4">
           {enabled && !loose && (
-            <span className="select-none font-body text-[13px] font-bold text-[#b4aea1]">
+            <span className="select-none font-body text-[13px] font-bold text-[#6a6459]">
               ✦ {hero.tossHint}
             </span>
           )}
