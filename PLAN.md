@@ -39,11 +39,13 @@ to static equivalents so we can review layout/copy first.
 
 **Tasks**
 1. **`lib/content.ts`** — centralize ALL hardcoded content: brand name/emails, nav links, hero
-   copy + the tossable words, the **two** work projects (`Concept Wraps`/Next.js,
-   `3D Vector`/React — each with url + accent color). _Harbour & Co and Northlight were dropped._
-   For now keep the mockup's CSS placeholder visuals + URLs (`conceptwraps.ca`, `3dvector.store`);
-   real screenshots can drop in later. Also store ticker words,
-   the seven "how we build" blocks (label + subtitle + color), contact copy, footer copy.
+   copy + the tossable words, ticker words, the seven "how we build" blocks (label + subtitle +
+   color), contact copy, footer copy. **Projects live in a typed, data-driven `projects` array
+   (see AGENTS §3 "Projects registry") so adding a site is a one-entry copy-paste** — the
+   carousel, grid fallback, dots, and auto-advance all derive from `projects.length`. Seed it
+   with: `Concept Wraps` (WordPress, conceptwraps.ca, accent blue), `3D Vector` (WordPress,
+   3dvector.store, accent red), `adrianbradley.ca` (React, accent yellow). Keep the mockup's CSS
+   placeholder visuals for now; real screenshots can drop in per project.
 2. **`components/ui/`** — finish primitives: `Brick` (variant by color, sizes `sm`/default, as
    `button` or `a`), `SectionLabel` (the `.cap` uppercase mono label with the ✦), `BrowserFrame`
    (the chrome shell reused by the carousel).
@@ -201,7 +203,7 @@ errors.
 
 - **Production domain:** `cometcastle.ca` (owned). Use as canonical URL + OG.
 - **Contact email:** `hello@cometcastle.ca` (live).
-- **Portfolio:** `Concept Wraps` (Next.js) + `3D Vector` (React) only. _Dropped: Harbour & Co, Northlight._
+- **Portfolio (data-driven registry, easy to extend):** `Concept Wraps` (WordPress, conceptwraps.ca), `3D Vector` (WordPress, 3dvector.store), `adrianbradley.ca` (React). _Harbour & Co and Northlight dropped._ See AGENTS §3 "Projects registry".
 - **Mailgun:** credentials deferred — sandbox/mock for dev, real keys added before production.
 
 ## Remaining flags

@@ -8,7 +8,7 @@ content (no CMS). The contact form is powered by the **Mailgun API**. Built to d
 **Vercel**.
 
 **Production domain:** <https://cometcastle.ca> · **Contact:** hello@cometcastle.ca ·
-**Portfolio:** Concept Wraps, 3D Vector.
+**Portfolio:** Concept Wraps, 3D Vector, adrianbradley.ca (data-driven — see AGENTS §3 to add more).
 
 ## Quick start
 

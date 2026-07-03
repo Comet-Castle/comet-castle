@@ -16,7 +16,7 @@ a primary triad of blue/red/yellow, hand-drawn wavy seams, and playful confetti.
 
 - **Production domain:** `https://cometcastle.ca` (owned) → use as canonical + OpenGraph URL.
 - **Contact email:** `hello@cometcastle.ca` (live).
-- **Portfolio (real):** `Concept Wraps` (Next.js), `3D Vector` (React). _Harbour & Co and Northlight are NOT used._
+- **Portfolio (real, easy to extend — see §3):** `Concept Wraps` (WordPress), `3D Vector` (WordPress), `adrianbradley.ca` (React). _Harbour & Co and Northlight are NOT used._
 - **Mailgun:** credentials deferred; use sandbox/mock for dev until real keys are supplied.
 
 - **No CMS.** All copy and data is hardcoded in a single source-of-truth module (`lib/content.ts`).
@@ -81,6 +81,41 @@ reference/              # Original mockup + decoded copy (READ ONLY)
 - **No hardcoded copy inside components.** Pull all text/data from `lib/content.ts`.
 - **Hardcoded magic numbers for animation** (durations, easings, gravity) live in
   `lib/constants.ts`, not inline.
+
+### Projects registry — easy to extend ⭐
+
+The portfolio is **data-driven** so adding a new site is a one-entry change — no component
+edits required. It lives in `lib/content.ts` as a typed array:
+
+```ts
+export type Project = {
+  id: string;        // stable kebab-case id (React key + carousel index)
+  name: string;      // shown in the browser caption + grid card
+  tech: string;      // badge label: "WordPress" | "React" | "Next.js" | ...
+  url: string;       // live URL, no protocol (e.g. "adrianbradley.ca")
+  accent: "blue" | "red" | "yellow"; // brand triad — drives splash + traffic lights
+  tagline?: string;  // optional one-liner for the grid card
+};
+
+export const projects: Project[] = [
+  { id: "concept-wraps",  name: "Concept Wraps",   tech: "WordPress", url: "conceptwraps.ca",  accent: "blue"   },
+  { id: "3d-vector",      name: "3D Vector",       tech: "WordPress", url: "3dvector.store",    accent: "red"    },
+  { id: "adrian-bradley", name: "adrianbradley.ca", tech: "React",     url: "adrianbradley.ca", accent: "yellow" },
+  // ➕ To add a site: copy one entry above, edit the fields, save. Done.
+];
+```
+
+Everything that renders projects — the carousel (slides, dots, auto-advance), the mobile/no-JS
+grid, the URL pill, the traffic-light colors — maps over `projects`, so a new entry appears
+automatically everywhere. **To add a project:**
+
+1. Open `lib/content.ts`.
+2. Copy an existing object in `projects` and change `id` / `name` / `tech` / `url` / `accent`.
+3. Save. That's it — no other files need touching.
+
+Notes: `accent` must be one of the brand triad (`blue`/`red`/`yellow`); add a token in
+`app/globals.css` first if you truly need a fourth. Real screenshots can be added per project
+later (e.g. an `image` field rendered inside `BrowserFrame`).
 
 ## 4. Design tokens
 
