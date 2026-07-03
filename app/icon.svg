@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Comet Castle">
+  <rect width="32" height="32" rx="7" fill="#142A52" />
+  <rect x="4" y="11" width="7" height="10" rx="2" fill="#0E7FD4" />
+  <rect x="12.5" y="11" width="7" height="10" rx="2" fill="#D80D46" />
+  <rect x="21" y="11" width="7" height="10" rx="2" fill="#FDB913" />
+</svg>

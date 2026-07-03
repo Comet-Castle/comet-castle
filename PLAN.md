@@ -7,6 +7,11 @@ checkpoint you can stop at. Read [`AGENTS.md`](./AGENTS.md) first for stack/conv
 > `reference/extracted.html`. Numbers quoted below come from the original JS — keep them in
 > `lib/constants.ts`.
 
+> **Status (2026-07-03):** Phases 0–5 complete & committed; the full site (all sections,
+> interactions, contact form → Mailgun, SEO/a11y) builds clean and is deploy-ready. Phase 6
+> (this page — performance review, docs, deploy checklist) is finalizing. Remaining real-world
+> items: add Mailgun + Turnstile keys at deploy time, swap in real portfolio screenshots.
+
 Legend: ✅ acceptance gate · 🎨 design reference in `extracted.html` · ⚠️ flag/decision needed.
 
 ---
