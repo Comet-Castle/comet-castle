@@ -54,6 +54,8 @@ export interface BrickProps {
   href?: string;
   /** <button> type (ignored when `href` is set). */
   type?: "button" | "submit";
+  /** Disable the button (ignored for links). */
+  disabled?: boolean;
   /** <button> click handler (ignored when `href` is set). */
   onClick?: () => void;
   children: ReactNode;
@@ -78,6 +80,7 @@ export function Brick({
   className = "",
   href,
   type = "button",
+  disabled = false,
   onClick,
   children,
 }: BrickProps) {
@@ -90,6 +93,7 @@ export function Brick({
   const classes = [
     "inline-flex items-center justify-center gap-2 font-display font-bold leading-none select-none no-underline",
     "transition-[transform,box-shadow] duration-150 ease-out cursor-pointer",
+    "disabled:pointer-events-none disabled:opacity-60",
     face,
     SIZE[size],
     PRESS[size],
@@ -124,7 +128,7 @@ export function Brick({
 
   // No href → a real <button>.
   return (
-    <button type={type} onClick={onClick} className={classes} style={style}>
+    <button type={type} onClick={onClick} disabled={disabled} className={classes} style={style}>
       {children}
     </button>
   );

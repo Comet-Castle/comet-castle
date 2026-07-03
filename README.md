@@ -29,7 +29,7 @@ cp .env.example .env.local
 | --------------------- | -------------------------------------------- |
 | `MAILGUN_API_KEY`     | Mailgun private API key (`key-...`)          |
 | `MAILGUN_DOMAIN`      | Verified sending domain (`mg.example.com`)   |
-| `MAILGUN_SENDING_URL` | `https://api.mailgun.net/v3/<domain>/messages` |
+| `MAILGUN_HOST`         | Optional — `https://api.eu.mailgun.net` for EU accounts (US default) |
 | `CONTACT_TO_EMAIL`    | Inbox that receives submissions              |
 | `CONTACT_FROM_EMAIL`  | `Comet Castle <hello@yourdomain.com>`        |
 

@@ -87,12 +87,27 @@ body {
   animation: cc-floaty 4.5s ease-in-out infinite;
 }
 
+/* Bouncing dots for the form's "submitting" state. */
+@keyframes cc-bounce-dot {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-16px);
+  }
+}
+.cc-bounce-dot {
+  animation: cc-bounce-dot 1.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .cc-marquee,
-  .cc-floaty {
+  .cc-floaty,
+  .cc-bounce-dot {
     animation: none !important;
   }
 }
