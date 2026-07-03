@@ -13,10 +13,10 @@ Legend: ✅ acceptance gate · 🎨 design reference in `extracted.html` · ⚠�
 
 ## Phase 0 — Repo & tooling foundation
 
-**Goal:** a clean Next.js 15 app that runs, with the design system in place.
+**Goal:** a clean Next.js 16 app that runs, with the design system in place.
 
 **Tasks**
-1. Initialize the app: `npx create-next-app@latest . --typescript --tailwind --app --eslint --src-dir=false --import-alias "@/*" --use-npm`. Accept Next 15 / React 19 / Tailwind v4.
+1. Initialize the app: `npx create-next-app@latest . --ts --tailwind --app --eslint --no-src-dir --import-alias "@/*" --use-npm`. Accepts Next 16 / React 19 / Tailwind v4. (Done — see commit history.)
 2. Install deps: `npm i motion canvas-confetti zod mailgun.js` and `npm i -D @types/canvas-confetti server-only`.
 3. Wire **next/font** for `Baloo 2` (weights 700/800) and `Hanken Grotesk` (500/600/700) in `app/layout.tsx`; expose as CSS variables.
 4. Author `app/globals.css`: Tailwind v4 `@import "tailwindcss"` + `@theme` block defining all brand tokens (§AGENTS table), font families, the **brick shadow** as a reusable utility/effect, and base element styles (body bg/text, `scroll-behavior:smooth`, focus-visible ring).

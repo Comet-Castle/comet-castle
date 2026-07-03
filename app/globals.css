@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+/* ============================================================
+   Comet Castle — design tokens (Tailwind v4 @theme)
+   Add/adjust brand tokens here. Utilities like `bg-cream`,
+   `text-navy`, `font-display` are generated automatically.
+   Mirrored for JS use in lib/constants.ts (COLORS).
+   ============================================================ */
+@theme {
+  /* Surfaces */
+  --color-cream: #fcfbf7; /* page background (paper) */
+  --color-sand: #f4edde; /* work section background */
+
+  /* Ink */
+  --color-navy: #142a52; /* dark sections + body text */
+  --color-navy-shadow: #0c1830; /* dark brick shadow */
+  --color-muted: #6a6459; /* secondary text — verify AA contrast */
+  --color-cream-shadow: #cdc7b9; /* cream brick shadow */
+
+  /* Brand triad + their paired hard "brick" shadow colours */
+  --color-blue: #0e7fd4;
+  --color-blue-shadow: #0a5fa8;
+  --color-red: #d80d46;
+  --color-red-shadow: #a80835;
+  --color-yellow: #fdb913;
+  --color-yellow-shadow: #c9950c;
+
+  /* States */
+  --color-green: #1f8a5b; /* success */
+
+  /* Fonts — next/font provides --font-baloo / --font-hanken in layout.tsx */
+  --font-display: var(--font-baloo), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ---------- Base ---------- */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-navy);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Visible focus for keyboard users everywhere (a11y baseline) */
+:focus-visible {
+  outline: 3px solid var(--color-blue);
+  outline-offset: 3px;
+  border-radius: 4px;
+}

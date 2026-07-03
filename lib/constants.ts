@@ -1,0 +1,41 @@
+/**
+ * Project-wide constants.
+ *
+ * Brand palette mirrors the Tailwind @theme tokens in `app/globals.css` (kept
+ * here for non-CSS usages such as canvas-confetti colours). Animation timings
+ * are ported from `reference/extracted.html` (see AGENTS §7). Keep magic
+ * numbers here instead of inlining them in components.
+ */
+
+/** Brand palette (for JS use; CSS uses the @theme tokens). */
+export const COLORS = {
+  cream: "#FCFBF7",
+  sand: "#F4EDDE",
+  navy: "#142A52",
+  blue: "#0E7FD4",
+  red: "#D80D46",
+  yellow: "#FDB913",
+  green: "#1F8A5B",
+} as const;
+
+/** Confetti burst palette (brand triad + ink). */
+export const CONFETTI_COLORS = [COLORS.blue, COLORS.red, COLORS.yellow, COLORS.navy] as const;
+
+/** Animation timings ported from the mockup (see AGENTS §7). */
+export const TIMING = {
+  /** Carousel auto-advance interval (ms). */
+  carouselAuto: 4200,
+  /** Wave-comet draw + hold cycle (ms). */
+  waveDraw: 2600,
+  waveHold: 900,
+  /** Hero toss physics: gravity (px/s²), restitution, viewport edge pad (px). */
+  tossGravity: 2600,
+  tossRestitution: 0.42,
+  tossFloorPad: 8,
+  /** Block-stage: snap threshold (px) + grid (px). */
+  blockSnapThreshold: 50,
+  blockGrid: 8,
+} as const;
+
+/** Tailwind-aligned breakpoints (px), for JS where media queries are needed. */
+export const BREAKPOINTS = { sm: 640, md: 768, lg: 1024, xl: 1280 } as const;

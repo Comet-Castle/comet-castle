@@ -1,0 +1,12 @@
+# Normalize line endings to LF across platforms (this repo is edited on Windows + CI/Linux).
+* text=auto eol=lf
+
+# Treat binary assets as binary (no diff/merge tricks).
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary

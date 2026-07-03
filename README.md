@@ -2,7 +2,7 @@
 
 Marketing site for **Comet Castle** — a boutique web studio ("Websites built brick by brick.").
 
-A faithful, modern rebuild of `mockup.html` as a **Next.js 15** (App Router) app with
+A faithful, modern rebuild of `mockup.html` as a **Next.js 16** (App Router) app with
 **TypeScript**, **Tailwind CSS v4**, and **Motion (Framer Motion)**. Static, hardcoded
 content (no CMS). The contact form is powered by the **Mailgun API**. Built to deploy on
 **Vercel**.

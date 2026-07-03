@@ -28,7 +28,7 @@ a primary triad of blue/red/yellow, hand-drawn wavy seams, and playful confetti.
 
 | Concern        | Choice                                                        |
 | -------------- | ------------------------------------------------------------ |
-| Framework      | **Next.js 15** (App Router), **React 19**                     |
+| Framework      | **Next.js 16** (App Router), **React 19**                     |
 | Language       | **TypeScript** (strict)                                       |
 | Styling        | **Tailwind CSS v4** (`@theme` tokens in `app/globals.css`)    |
 | Animation      | **Motion** (`motion` package, a.k.a. Framer Motion)           |
