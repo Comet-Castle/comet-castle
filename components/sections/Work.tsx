@@ -1,17 +1,17 @@
-import { work } from "@/lib/content";
+import { projects, work } from "@/lib/content";
 import { Container } from "@/components/ui/Container";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { ScrollReveal } from "@/components/interactions/ScrollReveal";
 import { WaveComet } from "@/components/interactions/WaveComet";
-import { WorkCarousel } from "@/components/interactions/WorkCarousel";
+import { LazyWorkCarousel } from "@/components/interactions/LazyWorkCarousel";
 
 /**
  * Work — the portfolio section.
  *
- * Sand background with the animated `WaveComet` divider at the top (cream above,
- * sand below), a scroll-revealed heading, and the splash `WorkCarousel`. The
- * carousel is the primary display on every device; its SSR first-slide is the
- * no-JS fallback.
+ * Sand background with the animated `WaveComet` divider at the top, a
+ * scroll-revealed heading, and the lazy-loaded splash `WorkCarousel`. An
+ * `sr-only` list of every project keeps them in the SSR HTML for SEO / screen
+ * readers even though the carousel itself hydrates client-side.
  */
 export function Work() {
   return (
@@ -28,8 +28,17 @@ export function Work() {
           </p>
         </ScrollReveal>
 
+        {/* All projects in SSR HTML for SEO / AT (the carousel is client-only). */}
+        <ul className="sr-only">
+          {projects.map((p) => (
+            <li key={p.id}>
+              {p.name} — {p.tech} — {p.url}
+            </li>
+          ))}
+        </ul>
+
         <div className="mt-10">
-          <WorkCarousel />
+          <LazyWorkCarousel />
         </div>
       </Container>
     </section>

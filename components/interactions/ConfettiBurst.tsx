@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import confetti from "canvas-confetti";
 import { CONFETTI_COLORS } from "@/lib/constants";
 import { useFinePointer, useReducedMotion } from "@/lib/hooks/useMediaQuery";
 
@@ -22,10 +21,13 @@ export function ConfettiBurst() {
     // Toys are desktop-pointer-only; bail on touch + reduced motion.
     if (reduced || !fine) return;
 
-    const onClick = (e: MouseEvent) => {
+    const onClick = async (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target?.closest("a, button, [data-confetti]")) return;
 
+      // Lazy-load canvas-confetti on the first qualifying click so its chunk
+      // isn't part of the initial bundle.
+      const { default: confetti } = await import("canvas-confetti");
       confetti({
         particleCount: 9,
         spread: 70,

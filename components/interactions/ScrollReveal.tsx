@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion } from "motion/react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useReducedMotion } from "@/lib/hooks/useMediaQuery";
 
 export interface ScrollRevealProps {
@@ -16,11 +15,11 @@ export interface ScrollRevealProps {
 
 /**
  * ScrollReveal — fades/slides content in when it scrolls into view (mockup
- * `_setupReveal`, ported to Motion `whileInView`).
+ * `_setupReveal`), without pulling in Motion.
  *
  * Renders plain visible markup for SSR + no-JS + reduced-motion users (a mount
- * gate prevents the "hidden until JS" problem), then enhances on the client.
- * Plays once per element.
+ * gate prevents the "hidden until JS" problem), then reveals via an
+ * IntersectionObserver + CSS transition on the client. Plays once per element.
  */
 export function ScrollReveal({
   children,
@@ -30,29 +29,50 @@ export function ScrollReveal({
 }: ScrollRevealProps) {
   const reduced = useReducedMotion();
   const [mounted, setMounted] = useState(false);
-  // One-time mount flag so SSR + no-JS render plain visible content (avoids the
-  // "hidden until JS" problem). setState-in-effect is the canonical pattern here.
+  const [shown, setShown] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  // One-time mount flag so SSR + no-JS render plain, visible content.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setMounted(true), []);
+
+  useEffect(() => {
+    if (!mounted || reduced) return;
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setShown(true);
+            io.disconnect();
+            break;
+          }
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [mounted, reduced]);
 
   // No-JS, SSR, first paint, or reduced motion → plain, visible content.
   if (!mounted || reduced) {
     return <div className={className}>{children}</div>;
   }
 
+  const style: CSSProperties = {
+    opacity: shown ? 1 : 0,
+    transform: shown ? "none" : bounce ? "translateY(34px) scale(0.92)" : "translateY(32px)",
+    transition: `opacity 0.6s ease, transform ${
+      bounce ? "0.85s cubic-bezier(0.2,1.4,0.4,1)" : "0.65s cubic-bezier(0.2,0.9,0.3,1)"
+    }`,
+    transitionDelay: `${delay}s`,
+  };
+
   return (
-    <motion.div
-      className={className}
-      initial={bounce ? { opacity: 0, y: 34, scale: 0.92 } : { opacity: 0, y: 32 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-      transition={
-        bounce
-          ? { type: "spring", bounce: 0.4, duration: 0.85, delay }
-          : { duration: 0.65, ease: [0.2, 0.9, 0.3, 1], delay }
-      }
-    >
+    <div ref={ref} className={className} style={style}>
       {children}
-    </motion.div>
+    </div>
   );
 }
