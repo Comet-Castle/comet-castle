@@ -1,12 +1,19 @@
 import type { ReactNode } from "react";
+import { COLORS } from "@/lib/constants";
 
-/** Decorative traffic-light dots (red/yellow/blue). */
-function TrafficLights() {
+/** Default traffic-light colours (red/yellow/blue). */
+const DEFAULT_DOTS: readonly string[] = [COLORS.red, COLORS.yellow, COLORS.blue];
+
+/**
+ * TrafficLights — the three window dots. `colors` lets the carousel cycle them
+ * per slide; defaults to the brand triad for static cards.
+ */
+function TrafficLights({ colors = DEFAULT_DOTS }: { colors?: readonly string[] }) {
   return (
     <span className="flex items-center gap-2" aria-hidden="true">
-      <span className="h-3 w-3 rounded-full bg-red" />
-      <span className="h-3 w-3 rounded-full bg-yellow" />
-      <span className="h-3 w-3 rounded-full bg-blue" />
+      {colors.map((c, i) => (
+        <span key={i} className="h-3 w-3 rounded-full" style={{ background: c }} />
+      ))}
     </span>
   );
 }
@@ -14,6 +21,8 @@ function TrafficLights() {
 export interface BrowserFrameProps {
   /** URL shown in the address pill (no protocol). */
   url: string;
+  /** Traffic-light colours (3). Defaults to red/yellow/blue. */
+  dotColors?: readonly string[];
   /** Body content (the page preview). Caller provides sizing + background. */
   children: ReactNode;
   className?: string;
@@ -21,15 +30,15 @@ export interface BrowserFrameProps {
 
 /**
  * BrowserFrame — the browser-mockup chrome (traffic dots + URL pill) wrapping a
- * body slot. Reused by the Work grid cards (Phase 1) and the carousel (Phase 2).
+ * body slot. Reused by the Work grid fallback and the carousel.
  */
-export function BrowserFrame({ url, children, className = "" }: BrowserFrameProps) {
+export function BrowserFrame({ url, dotColors, children, className = "" }: BrowserFrameProps) {
   return (
     <div
       className={`rounded-[24px] bg-white p-3 shadow-[0_12px_0_#e6e1d6,0_30px_50px_-22px_rgba(0,0,0,0.28)] ${className}`}
     >
       <div className="flex items-center gap-2 px-2 pb-3">
-        <TrafficLights />
+        <TrafficLights colors={dotColors} />
         <span className="ml-2 flex flex-1 items-center gap-2 rounded-[9px] bg-[#f4f2ec] px-3.5 py-1.5 font-mono text-[13px] font-semibold text-[#8f9aac]">
           <span className="text-[#3aa76d]" aria-hidden="true">
             🔒

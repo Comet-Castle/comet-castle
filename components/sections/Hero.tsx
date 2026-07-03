@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { hero } from "@/lib/content";
 import { Brick } from "@/components/ui/Brick";
 import { SectionLabel } from "@/components/ui/SectionLabel";
+import { SprinkleField } from "@/components/interactions/SprinkleField";
 
 /**
  * Hero — the top section.
@@ -21,7 +22,8 @@ export function Hero() {
 
   return (
     <section id="top" className="relative">
-      <div className="mx-auto flex min-h-[68vh] max-w-[940px] flex-col items-center justify-center px-6 py-20 text-center md:min-h-[76vh] md:py-24">
+      <SprinkleField count={46} seed={11} />
+      <div className="relative z-10 mx-auto flex min-h-[68vh] max-w-[940px] flex-col items-center justify-center px-6 py-20 text-center md:min-h-[76vh] md:py-24">
         <SectionLabel accent="blue">{hero.eyebrow}</SectionLabel>
 
         <h1

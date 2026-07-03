@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Baloo_2, Hanken_Grotesk } from "next/font/google";
+import { ConfettiBurst } from "@/components/interactions/ConfettiBurst";
 import "./globals.css";
 
 /**
@@ -44,7 +45,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${baloo.variable} ${hanken.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Global, desktop-pointer-only click celebration. Renders nothing. */}
+        <ConfettiBurst />
+      </body>
     </html>
   );
 }
