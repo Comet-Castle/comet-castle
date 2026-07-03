@@ -52,3 +52,47 @@ body {
   outline-offset: 3px;
   border-radius: 4px;
 }
+
+/* ---------- Ambient animations (decorative; paused under reduced motion) ----------
+   The signature interactions (toss, carousel, drag-snap, confetti, wave, sprinkles)
+   arrive in later phases. These two are cheap ambient loops used by the Ticker and
+   the contact-form labels.
+*/
+@keyframes cc-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes cc-floaty {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+/* Marquee: content is duplicated; translate -50% loops seamlessly. */
+.cc-marquee {
+  animation: cc-marquee 30s linear infinite;
+}
+
+/* Gentle float for the floating field-label pills. Duration/delay overridden inline. */
+.cc-floaty {
+  animation: cc-floaty 4.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .cc-marquee,
+  .cc-floaty {
+    animation: none !important;
+  }
+}

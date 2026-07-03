@@ -51,18 +51,79 @@ export const projects: Project[] = [
   { id: "adrian-bradley", name: "adrianbradley.ca", tech: "React", url: "adrianbradley.ca", accent: "yellow" },
 ];
 
-// ----------------------------------------------------------------------------
-// Copy below is PROVISIONAL (TODO(copy)). Finalize wording here only.
-// ----------------------------------------------------------------------------
-
+/** Hero. `words` are the individually-tossable heading tokens (Phase 3). */
 export const hero = {
   eyebrow: "Boutique web studio",
   words: ["Websites", "built", "brick", "by", "brick."],
   lede: "Unique, eye-catching sites on modern platforms. We design, build & keep them running — you focus on the business.",
+  primaryCta: { label: "Start a project →", href: "#contact" },
+  secondaryCta: { label: "See our work", href: "#work" },
+  // TODO(copy): finalize the toss hint once the interaction lands (Phase 3).
+  tossHint: "grab the words & toss them",
 } as const;
 
+/** Work section. */
+export const work = {
+  eyebrow: "Selected work",
+  heading: "Swipe the shelf.",
+  lede: "Center one's in focus — watch it splash to the next.",
+} as const;
+
+/** Ticker ribbon words (repeated + scrolled in the marquee). */
 export const ticker = ["Design", "Build", "Ship", "Host", "Secure", "Scale"] as const;
 
+/** Colours used by the "How we build" blocks (one-off section palette). */
+export type BuildBlockColor =
+  | "ink" // AI-Assisted (darkest navy)
+  | "cream" // You / Domains
+  | "blue" // Next.js
+  | "yellow" // WordPress
+  | "red" // React
+  | "navyLight"; // Hosting
+
+export interface BuildBlock {
+  id: string;
+  title: string;
+  subtitle: string;
+  color: BuildBlockColor;
+}
+
+/** How-we-build section. */
+export const howWeBuild = {
+  eyebrow: "How we build",
+  heading: "Grab a block, let's play.",
+  // lede is composed: prefix + <highlight> + suffix (lets us bold the middle).
+  ledePrefix: "Drag the blocks. Snap them together. Every site is built by",
+  ledeHighlight: "real web engineers",
+  ledeSuffix: "— AI-assisted, never vibe-coded.",
+  hint: "drag me — snap us together",
+  blocks: [
+    { id: "ai", title: "AI-Assisted", subtitle: "Engineer Built", color: "ink" },
+    { id: "you", title: "You", subtitle: "the customer", color: "cream" },
+    { id: "nextjs", title: "Next.js", subtitle: "Modern speed", color: "blue" },
+    { id: "wordpress", title: "WordPress", subtitle: "Familiar & flexible", color: "yellow" },
+    { id: "react", title: "React", subtitle: "App-fast & slick", color: "red" },
+    { id: "hosting", title: "Hosting", subtitle: "Always on", color: "navyLight" },
+    { id: "domains", title: "Domains", subtitle: "Sorted for you", color: "cream" },
+  ] as const satisfies readonly BuildBlock[],
+} as const;
+
+/** Contact section + form field copy. */
+export const contact = {
+  eyebrow: "Connect",
+  heading: ["Let's build", "something fun."],
+  lede: "Tell us about the project. We reply within a day — no pitch decks, no runaround.",
+  badge: "replies within 24h",
+  fields: {
+    name: { label: "Name", placeholder: "John Doe", autoComplete: "name" },
+    company: { label: "Company", placeholder: "ACME Ltd", autoComplete: "organization" },
+    email: { label: "Email", placeholder: "you@domain.com", autoComplete: "email" },
+    message: { label: "What are we building?", placeholder: "A few words about the idea…" },
+  },
+  submitLabel: "Send it → ✦",
+} as const;
+
+/** Footer. */
 export const footer = {
   tagline: "Boutique websites, built to stand out.",
   copyright: `© ${new Date().getFullYear()} Comet Castle`,
