@@ -1,0 +1,193 @@
+# AGENTS.md
+
+> Operating manual for humans and AI agents working on the Comet Castle codebase.
+> Read this before making changes. The step-by-step build lives in [`PLAN.md`](./PLAN.md).
+
+## 1. What this project is
+
+A marketing site for **Comet Castle**, a boutique web studio. Tagline: _"Websites built brick
+by brick."_ It is a faithful, modern rebuild of the static mockup at
+[`reference/mockup.html`](./reference/mockup.html) (the **source of truth** for the design),
+rebuilt on Next.js. The design language is **neobrutalist / toy-block (LEGO-like)**: cream
+"paper" backgrounds, bold rounded display type, hard offset shadows that read as 3D bricks,
+a primary triad of blue/red/yellow, hand-drawn wavy seams, and playful confetti.
+
+- **No CMS.** All copy and data is hardcoded in a single source-of-truth module (`lib/content.ts`).
+- **Static content** with a single dynamic piece: the contact form, sent through the **Mailgun API**.
+- **Hosting target:** Vercel (free/low cost). The site is almost entirely static; only the form
+  uses a serverless function.
+
+## 2. Tech stack (decided)
+
+| Concern        | Choice                                                        |
+| -------------- | ------------------------------------------------------------ |
+| Framework      | **Next.js 15** (App Router), **React 19**                     |
+| Language       | **TypeScript** (strict)                                       |
+| Styling        | **Tailwind CSS v4** (`@theme` tokens in `app/globals.css`)    |
+| Animation      | **Motion** (`motion` package, a.k.a. Framer Motion)           |
+| Confetti       | **canvas-confetti** (lightweight, for click bursts)           |
+| Fonts          | **next/font** — Google Fonts: `Baloo 2` (display), `Hanken Grotesk` (body) |
+| Form validation| **zod** (shared schema, client + server)                      |
+| Email          | **Mailgun** via `mailgun.js`, called from a Next.js Route Handler |
+| Quality        | ESLint, Prettier                                              |
+| Deploy         | **Vercel**                                                    |
+
+> Rationale: Motion is React-first and SSR-friendly; Tailwind v4 keeps the bold design system
+> (hard shadows, rounded blocks) cheap to express; next/font eliminates render-blocking font
+> CSS. We deliberately **did not** add analytics, a branded loader, or the easter egg
+> (see _Out of scope_).
+
+## 3. Directory structure
+
+```
+app/
+  layout.tsx            # Root layout: <html>, fonts, metadata, global providers
+  page.tsx              # Composes the page sections in order
+  globals.css           # Tailwind v4 import + @theme design tokens + base layer
+  api/
+    contact/route.ts    # POST handler: validate -> Mailgun -> JSON response
+  sitemap.ts            # Static sitemap
+  robots.ts             # robots.txt
+components/
+  layout/               # SiteHeader, SiteFooter
+  sections/             # Hero, Work, Ticker, HowWeBuild, Contact (page-level)
+  interactions/         # TossHeading, WorkCarousel, BlockStage, WaveComet,
+                        #   Marquee, SprinkleField, ConfettiBurst, ScrollReveal
+  ui/                   # Primitives: Brick, SectionLabel, etc.
+lib/
+  content.ts            # ⭐ All hardcoded copy/data (single source of truth)
+  hooks/                # useReducedMotion, useTossPhysics, useMounted, etc.
+  mailgun.ts            # Mailgun client wrapper (server-only)
+  validation.ts         # zod contact schema
+  constants.ts          # Brand colors, timings, breakpoints
+types/                  # Shared TS types
+public/                 # favicon, og images, static assets
+reference/              # Original mockup + decoded copy (READ ONLY)
+```
+
+### Componentization rules
+
+- **One concern per component.** Sections own layout; interactions own behavior; `ui/` owns
+  reusable primitives.
+- **`'use client'` only where required** (anything using hooks/state/Motion/drag). Keep section
+  wrappers as Server Components where possible and isolate the interactive island.
+- **No hardcoded copy inside components.** Pull all text/data from `lib/content.ts`.
+- **Hardcoded magic numbers for animation** (durations, easings, gravity) live in
+  `lib/constants.ts`, not inline.
+
+## 4. Design tokens
+
+Defined once in `app/globals.css` via Tailwind v4's `@theme`. Brand palette:
+
+| Token        | Hex       | Use                         |
+| ------------ | --------- | --------------------------- |
+| `cream`      | `#FCFBF7` | Page background (paper)      |
+| `sand`       | `#F4EDDE` | Work section background      |
+| `navy`       | `#142A52` | Dark sections, body text     |
+| `blue`       | `#0E7FD4` | Primary accent (CTA, links)  |
+| `blue-shadow`| `#0A5FA8` | Blue brick shadow            |
+| `red`        | `#D80D46` | Secondary accent             |
+| `red-shadow` | `#a80835` | Red brick shadow             |
+| `yellow`     | `#FDB913` | Tertiary accent              |
+| `yellow-shadow`| `#c9950c` | Yellow brick shadow        |
+| `green`      | `#1F8A5B` | Success state                |
+
+Display font: **Baloo 2** (800/700). Body font: **Hanken Grotesk** (500/600/700).
+
+**The "brick" effect** (signature look): a hard, zero-blur offset `box-shadow` under rounded
+rectangles, with `:hover`/`:active` translating the element toward its shadow. Implement once as
+a reusable `Brick` component / utility, parameterized by color (`--sh` shadow var). Never
+re-implement the shadow math per button.
+
+## 5. Coding standards
+
+- **TypeScript strict.** No `any` without a justification comment. Prefer `unknown` + narrowing.
+- **Doc blocks (TSDoc) on every exported function/component**, including params and returns.
+  Document non-obvious logic inline with `//` comments — especially the ported physics/animation
+  math (see §7).
+- **Named exports** for components. Default exports only where Next.js requires them (pages/layouts).
+- **Accessibility is a first-class requirement**, not a final pass (see §6).
+- **Run `npm run lint` before committing.** Fix all warnings.
+- **Commits:** conventional, e.g. `feat(hero): add toss-physics heading`, `fix(contact): handle Mailgun timeout`.
+
+## 6. Accessibility (required)
+
+This site is animation- and interaction-heavy, so a11y must be deliberate:
+
+- **`prefers-reduced-motion`**: every decorative animation must degrade gracefully. Provide a
+  shared `useReducedMotion()` hook and branch: reduce/replace toss physics, marquee, sprinkles,
+  carousel auto-advance, confetti. The page must remain fully usable and readable with motion off.
+- **Keyboard**: all interactive elements (carousel prev/next, draggable blocks, carousel dots,
+  form) operable via keyboard. Draggable items get a keyboard alternative (e.g., arrow keys or
+  buttons) — do not rely on pointer drag alone.
+- **Semantics**: use `<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`, real `<form>` and
+  `<button>`/`<a>` elements. One `<h1>`; logical heading order.
+- **ARIA & labels**: label every form control, give the carousel `role="region"` with an
+  accessible name, mark live regions where state changes (e.g., form status).
+- **Focus**: visible focus rings; never remove `:focus-visible` outlines.
+- **Color contrast**: the cream/navy/muted-grey text must meet WCAG AA. Verify muted greys.
+- **Confetti** is decorative and must be `aria-hidden` and disabled under reduced motion.
+
+## 7. Porting the bespoke interactions (reference notes)
+
+`reference/extracted.html` contains the original vanilla-JS implementations. These four are
+non-trivial — port carefully and **comment the math**:
+
+1. **`TossHeading` (hero physics)** — `_setupHeroToss`. Words are draggable; on release they fly
+   with gravity, bounce off viewport edges with restitution, settle to rest, and can be
+   "rebuilt" (spring back). A scroll listener injects velocity while words are loose.
+   Constants: `G=2600`, `REST=0.42`, `FLOOR_PAD=8`. Port the rAF loop as a React hook
+   (`useTossPhysics`) driving `motion` `useMotionValue`s. **Reduced motion:** words stay static.
+
+2. **`WaveComet`** — `_setupWaveComet`. An SVG path is built from `y(t) = 33 + 13·sin(πt·3.2) −
+   8·sin(πt·6.1+1.1)` across N=72 points; the seam is drawn with `stroke-dashoffset` animation
+   and cycles colors every `draw(2600)+hold(900)` ms. Two stacked paths swap roles (committed vs.
+   leading color). Port as a self-contained client component.
+
+3. **`WorkCarousel` (splash transition)** — `_setupCarousels`. On slide change: browser chrome
+   (traffic dots, URL pill, pagination dots) scales out, a curvy "paint wall" sweeps across to
+   cover, the slide swaps, the wall peels away, then chrome rebuilds staggered and the company
+   name drops in last; the URL pill types character-by-character. Auto-advances every 4200ms,
+   pauses on hover, resets on interaction. Use Motion sequences/timelines.
+
+4. **`BlockStage` (drag + snap)** — `_setupBlocks`. Blocks drag within the stage; on release they
+   snap to neighbors within a 50px threshold (aligning edges) or to an 8px grid. Dragging raises
+   z-index, scales up, and adds a drop shadow. Use Motion `drag` constrained to the stage bounds
+   plus the snap logic in `onDragEnd`.
+
+Also port (simpler): `SprinkleField` (floating dots), `ConfettiBurst` (canvas-confetti on
+interactive clicks), `ScrollReveal` (Motion `whileInView`), `Marquee` (CSS animation).
+
+## 8. Environment & Mailgun
+
+Secrets live in `.env.local` (dev) and Vercel project env vars (prod). **Never commit secrets.**
+The contact Route Handler (`app/api/contact/route.ts`) is the **only** place Mailgun is called —
+it must be server-only (`import "server-only"`), validate input with the shared zod schema, and
+never expose the API key to the client.
+
+Anti-spam: include a **honeypot field** and a **basic rate limit** (in-memory or Upstash) to stay
+within Vercel free limits. Validate and return structured JSON errors for the form to render.
+
+## 9. Performance budget
+
+- Use `next/image` for any raster art; prefer SVG/CSS for the decorative shapes (they're vectors).
+- Fonts via `next/font` (self-hosted, subset, `display: swap`).
+- Keep client JS small: ship interactive components as islands; don't make whole sections client.
+- Lazy-mount heavy interaction components after first paint where sensible.
+- Target Lighthouse ≥ 95 on Performance/Accessibility/Best Practices/SEO for the static page.
+
+## 10. Out of scope (not building unless asked)
+
+- Analytics (Vercel Analytics).
+- The branded bouncing-bricks intro loader.
+- The "easter egg" comet interaction.
+- A CMS / dynamic content.
+- i18n / multi-language.
+
+## 11. Useful references
+
+- The original implementation of every interaction is in
+  [`reference/extracted.html`](./reference/extracted.html) — read the corresponding `_setup*`
+  method before porting.
+- Motion docs: <https://motion.dev>. Tailwind v4: <https://tailwindcss.com>. Mailgun JS:
+  <https://www.npmjs.com/package/mailgun.js>.
