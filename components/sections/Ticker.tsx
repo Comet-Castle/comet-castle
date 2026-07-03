@@ -26,7 +26,7 @@ export function Ticker() {
   );
 
   return (
-    <div className="relative z-[6] -my-6 rotate-[-1.6deg] overflow-hidden bg-yellow py-4 shadow-[0_9px_0_#d69a08,0_-9px_0_#d69a08] md:-my-8 md:py-5">
+    <div aria-hidden="true" className="relative z-[6] -my-6 rotate-[-1.6deg] overflow-hidden bg-yellow py-4 shadow-[0_9px_0_#d69a08,0_-9px_0_#d69a08] md:-my-8 md:py-5">
       <div className="cc-marquee flex w-max whitespace-nowrap">
         {group("a")}
         {group("b")}

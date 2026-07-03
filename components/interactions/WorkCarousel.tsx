@@ -74,11 +74,18 @@ export function WorkCarousel() {
   /** Guards against overlapping transitions (state is async; ref is synchronous). */
   const busyRef = useRef(false);
   const touchStartX = useRef<number | null>( null);
+  /** Tracks the URL-typing interval so rapid transitions don't overlap. */
+  const typeUrlTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const wall = useAnimationControls();
 
-  /** Type out a URL char-by-char for the address pill (instant when reduced). */
+  /** Type out a URL char-by-char for the address pill (instant when reduced).
+   *  Clears any in-flight typing first so rapid transitions don't stack. */
   const typeUrl = useCallback(
     (text: string) => {
+      if (typeUrlTimer.current) {
+        clearInterval(typeUrlTimer.current);
+        typeUrlTimer.current = null;
+      }
       if (reduced) {
         setTyped(text);
         return;
@@ -88,10 +95,22 @@ export function WorkCarousel() {
       const id = setInterval(() => {
         i += 1;
         setTyped(text.slice(0, i));
-        if (i >= text.length) clearInterval(id);
+        if (i >= text.length) {
+          clearInterval(id);
+          typeUrlTimer.current = null;
+        }
       }, 30);
+      typeUrlTimer.current = id;
     },
     [reduced],
+  );
+
+  // Clear any in-flight typing interval on unmount.
+  useEffect(
+    () => () => {
+      if (typeUrlTimer.current) clearInterval(typeUrlTimer.current);
+    },
+    [],
   );
 
   /** Advance to slide `to` (wraps). Plays the splash sweep unless reduced. */
