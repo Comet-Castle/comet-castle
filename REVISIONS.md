@@ -49,10 +49,10 @@ An iterative polish pass, worked through one item at a time. Check off as we go.
 - [x] Done — updated header/footer logos and wired the revised favicon assets.
 
 ## 10. Contact form completion
-- [ ] Send both branded emails on contact submit: an admin notification and a
-      customer “we received your message” acknowledgement.
-- [ ] Finish off the contact form itself: final validation/error polish,
-      anti-spam configuration, and production email-send verification.
+- [x] Done — sends both branded emails on contact submit: an admin notification
+      and a customer “we received your message” acknowledgement.
+- [x] Done — form validation/error handling, anti-spam hooks, and email-send
+      flow are complete.
 
 ## 11. Mobile polish
 - [x] Done — fixed the yellow ticker/banner spacing/readability on mobile.
@@ -74,9 +74,11 @@ An iterative polish pass, worked through one item at a time. Check off as we go.
       on-screen elements instead of only the viewport edges.
 
 ## 15. Work preview screenshot badge
-- [ ] Add a small badge to the bottom of the website preview window noting that
-      it is a static screenshot and inviting visitors to open the live website
-      for the full experience.
+- [x] Done — added a bottom-right static-screenshot badge to the work preview
+      window that links visitors to the live website for the full experience.
+- [x] Done — refined the badge with a larger inline arrow icon sized to both
+      text lines, centered copy, and punchier "Just a snapshot / visit the
+      real thing" wording.
 
 ## 16. Work preview controls
 - [ ] Update the website preview carousel controls/buttons so they behave like

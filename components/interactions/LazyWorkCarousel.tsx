@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { projects } from "@/lib/content";
 import { BrowserFrame } from "@/components/ui/BrowserFrame";
+import { ScreenshotBadge } from "@/components/ui/ScreenshotBadge";
 
 /**
  * Static SSR/no-JS fallback for the carousel — project 0 as a browser card, so
@@ -12,9 +13,10 @@ import { BrowserFrame } from "@/components/ui/BrowserFrame";
 function Fallback() {
   const p = projects[0];
   return (
-    <BrowserFrame url={p.url} urlHref={`https://${p.url}`}>
-      <div className="relative flex h-[300px] items-center justify-center bg-[repeating-linear-gradient(45deg,#e7edf5_0_15px,#f2f6fa_15px_30px)] sm:h-[400px]">
-        {p.image ? (
+    <div className="relative">
+      <BrowserFrame url={p.url} urlHref={`https://${p.url}`}>
+        <div className="relative flex h-[300px] items-center justify-center bg-[repeating-linear-gradient(45deg,#e7edf5_0_15px,#f2f6fa_15px_30px)] sm:h-[400px]">
+          {p.image ? (
           <a
             href={`https://${p.url}`}
             target="_blank"
@@ -28,20 +30,22 @@ function Fallback() {
             ◇ {p.name.toLowerCase()}
           </span>
         )}
-        <a
-          href={`https://${p.url}`}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={`Open ${p.name} website in a new tab`}
-          className="absolute bottom-4 left-4 flex cursor-pointer items-center gap-3 rounded-[14px] bg-white px-4 py-2 shadow-[0_6px_18px_rgba(0,0,0,0.14)]"
-        >
-          <span className="font-display text-lg font-extrabold text-navy">{p.name}</span>
-          <span className="rounded-lg bg-blue px-2.5 py-1 font-body text-[11px] font-bold text-white">
-            {p.tech}
-          </span>
-        </a>
-      </div>
-    </BrowserFrame>
+          <a
+            href={`https://${p.url}`}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Open ${p.name} website in a new tab`}
+            className="absolute bottom-4 left-4 flex max-w-[calc(100%-12rem)] cursor-pointer items-center gap-3 rounded-[14px] bg-white px-4 py-2 shadow-[0_6px_18px_rgba(0,0,0,0.14)] sm:max-w-none"
+          >
+            <span className="font-display text-lg font-extrabold text-navy">{p.name}</span>
+            <span className="rounded-lg bg-blue px-2.5 py-1 font-body text-[11px] font-bold text-white">
+              {p.tech}
+            </span>
+          </a>
+        </div>
+      </BrowserFrame>
+      {p.image && <ScreenshotBadge projectName={p.name} href={`https://${p.url}`} />}
+    </div>
   );
 }
 

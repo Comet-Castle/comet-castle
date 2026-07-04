@@ -69,7 +69,11 @@ export const hero = {
 export const work = {
   eyebrow: "Selected work",
   heading: "Sites we’ve shipped.",
-  lede: "A look at custom client sites shaped around each brand, each audience, and each business goal."
+  lede: "A look at custom client sites shaped around each brand, each audience, and each business goal.",
+  previewBadge: {
+    eyebrow: "Just a snapshot",
+    cta: "visit the real thing",
+  },
 } as const;
 
 /** Ticker ribbon words (repeated + scrolled in the marquee). */

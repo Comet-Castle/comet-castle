@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useAnimationControls } from "motion/react";
 import { projects, type ProjectAccent } from "@/lib/content";
 import { BrowserFrame } from "@/components/ui/BrowserFrame";
+import { ScreenshotBadge } from "@/components/ui/ScreenshotBadge";
 import { COLORS, TIMING } from "@/lib/constants";
 import { useReducedMotion } from "@/lib/hooks/useMediaQuery";
 
@@ -301,7 +302,7 @@ export function WorkCarousel() {
                 delay: reduced ? 0 : 0.35,
                 ease: [0.2, 1.6, 0.4, 1],
               }}
-              className="absolute bottom-4 left-4 z-20"
+              className="absolute bottom-4 left-4 z-20 max-w-[calc(100%-12rem)] sm:max-w-none"
             >
               <a
                 href={`https://${current.url}`}
@@ -322,6 +323,8 @@ export function WorkCarousel() {
             </motion.div>
           </div>
         </BrowserFrame>
+
+        {current.image && <ScreenshotBadge projectName={current.name} href={`https://${current.url}`} />}
 
         {/* Prev / next arrows (circular brick buttons). */}
         <button
