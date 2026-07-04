@@ -24,13 +24,26 @@ export function ConfettiBurst() {
     canvas.setAttribute("aria-hidden", "true");
     Object.assign(canvas.style, {
       position: "fixed",
-      inset: "0",
-      width: "100vw",
-      height: "100vh",
+      left: "0",
+      top: "0",
       pointerEvents: "none",
       zIndex: "2147483647",
     });
     document.body.appendChild(canvas);
+
+    const pixelRatio = () => Math.min(window.devicePixelRatio || 1, 2);
+    const resizeCanvas = () => {
+      const width = document.documentElement.clientWidth;
+      const height = window.innerHeight;
+      const dpr = pixelRatio();
+      // Size the backing canvas in device pixels, but keep the CSS box in CSS
+      // pixels. This avoids fuzzy/stretched confetti on high-DPR mobile screens.
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+    };
+    resizeCanvas();
 
     // Preload after hydration so the first pointer action does not lose the
     // visible burst to dynamic-import latency. Keep workers off: the site's CSP
@@ -38,7 +51,7 @@ export function ConfettiBurst() {
     confettiRef.current = import("canvas-confetti").then((m) =>
       m.default.create(canvas, {
         disableForReducedMotion: true,
-        resize: true,
+        resize: false,
         useWorker: false,
       }),
     );
@@ -47,16 +60,18 @@ export function ConfettiBurst() {
       target instanceof Element && Boolean(target.closest("[data-confetti]"));
 
     const fireAt = async (clientX: number, clientY: number) => {
+      resizeCanvas();
+      const dpr = pixelRatio();
       const fire = await confettiRef.current;
       fire?.({
         particleCount: 28,
         spread: 78,
-        startVelocity: 36,
-        scalar: 0.9,
+        startVelocity: 36 * dpr,
+        scalar: 0.9 * dpr,
         ticks: 100,
         colors: [...CONFETTI_COLORS],
         origin: {
-          x: clientX / window.innerWidth,
+          x: clientX / document.documentElement.clientWidth,
           y: clientY / window.innerHeight,
         },
         disableForReducedMotion: true,
@@ -68,8 +83,12 @@ export function ConfettiBurst() {
       void fireAt(e.clientX, e.clientY);
     };
 
+    window.addEventListener("resize", resizeCanvas);
+    window.visualViewport?.addEventListener("resize", resizeCanvas);
     document.addEventListener("pointerdown", onPointerDown, { capture: true });
     return () => {
+      window.removeEventListener("resize", resizeCanvas);
+      window.visualViewport?.removeEventListener("resize", resizeCanvas);
       document.removeEventListener("pointerdown", onPointerDown, { capture: true });
       void confettiRef.current?.then((fire) => fire.reset());
       canvas.remove();

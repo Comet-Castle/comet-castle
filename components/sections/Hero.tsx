@@ -37,10 +37,10 @@ export function Hero() {
   } as CSSProperties;
 
   return (
-    <section id="top" className="relative">
+    <section id="top" className="relative z-40">
       <SprinkleField count={46} seed={11} />
 
-      <div className="relative z-10 mx-auto flex min-h-[68vh] max-w-[940px] flex-col items-center justify-center px-6 py-20 text-center md:min-h-[76vh] md:py-24">
+      <div className="relative z-10 mx-auto flex min-h-[68vh] max-w-[940px] flex-col items-center justify-center px-6 pb-20 pt-36 text-center md:min-h-[76vh] md:py-24">
         <SectionLabel accent="blue">{hero.eyebrow}</SectionLabel>
 
         <h1

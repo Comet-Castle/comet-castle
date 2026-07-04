@@ -23,7 +23,7 @@ export function Contact() {
 
       <Container className="relative z-10 grid grid-cols-1 items-center gap-14 lg:grid-cols-[0.92fr_1.08fr] lg:gap-16">
         {/* Left: copy + email */}
-        <ScrollReveal>
+        <ScrollReveal className="order-2 lg:order-1">
           <div>
             <SectionLabel accent="red">{contact.eyebrow}</SectionLabel>
             <h2 className="mt-4 font-display text-5xl font-extrabold leading-[0.96] tracking-tight text-navy md:text-[66px]">
@@ -63,7 +63,7 @@ export function Contact() {
         </ScrollReveal>
 
         {/* Right: the form card (interactive client component inside). */}
-        <ScrollReveal delay={0.1}>
+        <ScrollReveal delay={0.1} className="order-1 lg:order-2">
           <div className="relative rounded-[28px] bg-white p-6 pt-8 shadow-[0_16px_0_#e6e1d6,0_34px_52px_-24px_rgba(0,0,0,0.24)] md:p-8 md:pt-10">
             <span className="absolute -bottom-5 -right-3 inline-block rotate-[-3deg] rounded-[11px] bg-yellow px-4 py-2 font-body text-[13px] font-bold text-navy shadow-[0_4px_0_var(--color-yellow-shadow)] md:-right-4">
               ⚡ {contact.badge}

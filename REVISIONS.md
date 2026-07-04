@@ -55,9 +55,11 @@ An iterative polish pass, worked through one item at a time. Check off as we go.
       anti-spam configuration, and production email-send verification.
 
 ## 11. Mobile polish
-- [ ] Fix the yellow ticker/banner (`DESIGN ✦ BUILD ✦ SHIP...`) on mobile.
-- [ ] On mobile, reorder Contact so the form appears first, followed by the
-      preferred-email block.
+- [x] Done — fixed the yellow ticker/banner spacing/readability on mobile.
+- [x] Done — on mobile, Contact now shows the form first, followed by the
+      preferred-email block/copy.
+- [x] Done — on mobile, the header centers the logo and hides the duplicate nav
+      buttons that already appear in the hero.
 
 ## 12. Copy pass
 - [ ] Review and revise site copy that still feels off. Keep copy changes in
@@ -66,3 +68,7 @@ An iterative polish pass, worked through one item at a time. Check off as we go.
 ## 13. Animation polish
 - [ ] Review animations throughout the site and tune timing, easing, reduced
       motion behavior, and playful details.
+
+## 14. Hero physics collisions
+- [ ] Investigate having the tossed hero words interact/collide with selected
+      on-screen elements instead of only the viewport edges.

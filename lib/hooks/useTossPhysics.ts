@@ -116,6 +116,8 @@ export function useTossPhysics(
       el.style.cursor = "grab";
       el.style.touchAction = "none";
       el.style.userSelect = "none";
+      el.style.position = "relative";
+      el.style.zIndex = "1";
       el.style.willChange = "transform";
 
       const onDown = (e: PointerEvent) => {
@@ -296,7 +298,7 @@ export function useTossPhysics(
             it.vr = 0;
             it.mode = "idle";
             el.style.transform = "";
-            el.style.zIndex = "";
+            el.style.zIndex = "1";
             el.style.transition = "";
             // Small "landed" pop.
             el.animate([{ transform: "scale(1.1)" }, { transform: "scale(1)" }], {
@@ -307,6 +309,10 @@ export function useTossPhysics(
         }
 
         if (it.mode !== "idle") {
+          // Keep loose words above following sections while they bounce/rest at
+          // the viewport edge. `position: relative` is set on mount so z-index
+          // applies even after the initial drag ends.
+          el.style.zIndex = it.mode === "drag" ? "99999" : "9999";
           el.style.transform =
             `translate(${it.dx}px,${it.dy}px) rotate(${it.rot}deg)` +
             (it.mode === "drag" ? " scale(1.05)" : "");
@@ -326,6 +332,7 @@ export function useTossPhysics(
       for (const it of items) {
         it.el.style.transform = "";
         it.el.style.cursor = "";
+        it.el.style.position = "";
         it.el.style.zIndex = "";
         it.el.style.transition = "";
         it.el.style.willChange = "";
