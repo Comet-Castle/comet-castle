@@ -6,7 +6,7 @@ import { contact } from "@/lib/content";
 import { Brick } from "@/components/ui/Brick";
 
 /** Public Turnstile site key (undefined when Turnstile isn't configured). */
-const TURNSTILE_SITE = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+const TURNSTILE_SITE = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
 
 // Minimal typing for the Cloudflare Turnstile script's global API.
 declare global {
@@ -78,6 +78,7 @@ export function ContactForm() {
   const [serverMessage, setServerMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [tsToken, setTsToken] = useState<string | null>(null);
+  const [tsError, setTsError] = useState("");
   const tsRef = useRef<HTMLDivElement>(null);
   const tsId = useRef<string | null>(null);
 
@@ -89,9 +90,22 @@ export function ContactForm() {
       if (cancelled || !tsRef.current || !window.turnstile) return;
       tsId.current = window.turnstile.render(tsRef.current, {
         sitekey: TURNSTILE_SITE,
-        callback: (token: string) => setTsToken(token),
-        "error-callback": () => setTsToken(null),
-        "expired-callback": () => setTsToken(null),
+        callback: (token: string) => {
+          setTsToken(token);
+          setTsError("");
+        },
+        "error-callback": (code?: string) => {
+          setTsToken(null);
+          setTsError(
+            code
+              ? `Spam check could not load (${code}). Please refresh and try again.`
+              : "Spam check could not load. Please refresh and try again.",
+          );
+        },
+        "expired-callback": () => {
+          setTsToken(null);
+          setTsError("Spam check expired. Please try again.");
+        },
       });
     };
     if (window.turnstile) {
@@ -126,13 +140,20 @@ export function ContactForm() {
     setFieldErrors({});
     setServerMessage("");
 
+    if (TURNSTILE_SITE && !tsToken) {
+      setStatus("error");
+      setServerMessage(tsError || "Please complete the spam check and try again.");
+      return;
+    }
+
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form).entries());
+    const payload = tsToken ? { ...data, "cf-turnstile-response": tsToken } : data;
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, "cf-turnstile-response": tsToken }),
+        body: JSON.stringify(payload),
       });
       const json = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
@@ -251,7 +272,12 @@ export function ContactForm() {
       </div>
 
       {/* Turnstile (only when configured). */}
-      {TURNSTILE_SITE && <div ref={tsRef} className="flex justify-center" />}
+      {TURNSTILE_SITE && (
+        <div>
+          <div ref={tsRef} className="flex justify-center" />
+          {tsError && <FieldError>{tsError}</FieldError>}
+        </div>
+      )}
 
       <Brick
         type="submit"

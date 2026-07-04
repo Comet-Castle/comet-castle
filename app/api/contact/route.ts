@@ -146,6 +146,7 @@ export async function POST(req: Request) {
 
   const result = await sendContactEmail(input);
   if (!result.ok) {
+    console.error("[contact] Mailgun send failed:", result.message ?? "Unknown error");
     return respond(
       req,
       { ok: false, message: "Couldn't send your message — please email us directly." },

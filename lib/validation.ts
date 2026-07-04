@@ -21,7 +21,7 @@ export const contactSchema = z.object({
   website: z.string().optional(),
 
   /** Cloudflare Turnstile token (present only when Turnstile is configured). */
-  "cf-turnstile-response": z.string().optional(),
+  "cf-turnstile-response": z.string().nullish(),
 });
 
 export type ContactInput = z.infer<typeof contactSchema>;

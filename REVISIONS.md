@@ -49,6 +49,8 @@ An iterative polish pass, worked through one item at a time. Check off as we go.
 - [x] Done — updated header/footer logos and wired the revised favicon assets.
 
 ## 10. Contact form completion
+- [ ] Send both branded emails on contact submit: an admin notification and a
+      customer “we received your message” acknowledgement.
 - [ ] Finish off the contact form itself: final validation/error polish,
       anti-spam configuration, and production email-send verification.
 
