@@ -108,6 +108,7 @@ export function Brick({
           rel="noopener noreferrer"
           className={classes}
           style={style}
+          data-confetti
         >
           {children}
         </a>
@@ -115,7 +116,7 @@ export function Brick({
     }
     // Internal link → Next.js router.
     return (
-      <Link href={href} className={classes} style={style}>
+      <Link href={href} className={classes} style={style} data-confetti>
         {children}
       </Link>
     );
@@ -123,7 +124,14 @@ export function Brick({
 
   // No href → a real <button>.
   return (
-    <button type={type} onClick={onClick} disabled={disabled} className={classes} style={style}>
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      className={classes}
+      style={style}
+      data-confetti
+    >
       {children}
     </button>
   );

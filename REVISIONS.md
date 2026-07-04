@@ -38,5 +38,9 @@ An iterative polish pass, worked through one item at a time. Check off as we go.
 - [ ] Revise the **left-side email layout** — it currently feels tacked on.
 
 ## 7. Global click confetti
-- [ ] Interactive elements should trigger the small decorative confetti burst
-      from the mockup on click/tap. Keep it disabled under reduced motion.
+- [x] Done — brick-style buttons/CTAs trigger the small decorative confetti burst
+      from the mockup on pointer action; disabled under reduced motion.
+
+## 8. Header
+- [ ] Header should not be sticky.
+- [ ] Make the header a little bigger.
