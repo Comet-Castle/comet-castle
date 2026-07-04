@@ -7,13 +7,13 @@ import { useFinePointer, useMediaQuery, useReducedMotion } from "@/lib/hooks/use
 
 /** Absolute start positions for the interactive stage (944px-wide, mockup-faithful). */
 const POSITIONS = [
-  { left: 130, top: 22, rotate: -3 }, // AI-Assisted
-  { left: 384, top: 16, rotate: 4 }, // You
-  { left: 636, top: 26, rotate: -2 }, // Next.js
-  { left: 44, top: 232, rotate: 3 }, // WordPress
-  { left: 268, top: 240, rotate: -4 }, // React
-  { left: 492, top: 232, rotate: 3 }, // Hosting
-  { left: 716, top: 240, rotate: -3 }, // Domains
+  { left: 130, top: 38, rotate: -3 }, // AI-Assisted
+  { left: 384, top: 28, rotate: 4 }, // You
+  { left: 636, top: 42, rotate: -2 }, // Next.js
+  { left: 44, top: 276, rotate: 3 }, // WordPress
+  { left: 268, top: 286, rotate: -4 }, // React
+  { left: 492, top: 276, rotate: 3 }, // Hosting
+  { left: 716, top: 286, rotate: -3 }, // Domains
 ] as const;
 
 /** Playful rotations for the static fallback grid. */
@@ -173,7 +173,7 @@ export function BlockStage() {
   // Fallback: tidy static grid (SSR / touch / reduced motion / narrow screens).
   if (!showStage) {
     return (
-      <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 sm:gap-8 lg:grid-cols-4">
         {howWeBuild.blocks.map((block, i) => (
           <BuildBlock
             key={block.id}
@@ -191,7 +191,7 @@ export function BlockStage() {
   return (
     <div
       ref={stageRef}
-      className="relative mx-auto h-[396px] max-w-[944px] rounded-[26px] border-2 border-dashed border-white/15"
+      className="relative mx-auto h-[470px] max-w-[944px] rounded-[30px] border-2 border-dashed border-white/15"
       style={{ touchAction: "none" }}
     >
       {howWeBuild.blocks.map((block, i) => {

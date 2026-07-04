@@ -47,7 +47,7 @@ export function BuildBlock({
   return (
     <div
       style={style}
-      className={`group relative select-none rounded-[22px] px-4 pb-5 pt-6 text-center shadow-[0_12px_0_var(--sh)] transition-transform duration-200 ${hoverCls} ${look.text} ${className}`}
+      className={`group relative select-none rounded-[24px] px-5 pb-6 pt-7 text-center shadow-[0_12px_0_var(--sh)] transition-transform duration-200 ${hoverCls} ${look.text} ${className}`}
     >
       {/* Stud knobs (decorative LEGO top), tinted to match the face. */}
       <div
@@ -57,15 +57,15 @@ export function BuildBlock({
         {[0, 1, 2, 3].map((i) => (
           <span
             key={i}
-            className="h-[15px] w-[22px] rounded-t-[8px] rounded-b-[3px]"
+            className="h-[16px] w-[24px] rounded-t-[9px] rounded-b-[3px]"
             style={{ background: look.bg }}
           />
         ))}
       </div>
-      <div className="font-display text-2xl font-extrabold leading-none">
+      <div className="font-display text-[26px] font-extrabold leading-none">
         {title}
       </div>
-      <div className="mt-1 font-body text-[13px] font-semibold opacity-80">
+      <div className="mt-1.5 font-body text-sm font-semibold opacity-80">
         {subtitle}
       </div>
       {children}

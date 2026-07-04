@@ -19,16 +19,16 @@ const SPRINKLE_COLORS: readonly string[] = ["#ffffff", COLORS.yellow, COLORS.red
  */
 export function HowWeBuild() {
   return (
-    <section className="relative overflow-hidden bg-navy py-16 md:py-20">
+    <section className="relative overflow-hidden bg-navy py-24 md:py-32 lg:py-36">
       <SprinkleField count={30} colors={SPRINKLE_COLORS} seed={22} />
 
       <Container className="relative z-10 text-center">
         <ScrollReveal bounce className="mx-auto max-w-[560px]">
           <SectionLabel accent="yellow">{howWeBuild.eyebrow}</SectionLabel>
-          <h2 className="mt-3 font-display text-4xl font-extrabold leading-none tracking-tight text-white md:text-[52px]">
+          <h2 className="mt-4 font-display text-4xl font-extrabold leading-none tracking-tight text-white md:text-[60px]">
             {howWeBuild.heading}
           </h2>
-          <p className="mx-auto mt-2.5 max-w-[560px] font-body text-lg text-[#aeb8cc]">
+          <p className="mx-auto mt-4 max-w-[620px] font-body text-lg text-[#aeb8cc] md:text-xl">
             {howWeBuild.ledePrefix}{" "}
             <strong className="font-extrabold text-white">
               {howWeBuild.ledeHighlight}
@@ -37,14 +37,14 @@ export function HowWeBuild() {
           </p>
           {/* "drag me" cue — desktop pointer + motion only (hidden on touch). */}
           <DesktopOnly>
-            <p className="mt-3.5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-yellow">
+            <p className="mt-5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-yellow">
               ✦ {howWeBuild.hint}
             </p>
           </DesktopOnly>
         </ScrollReveal>
 
         <ScrollReveal delay={0.1}>
-          <div className="mt-10">
+          <div className="mt-14 md:mt-16">
             <BlockStage />
           </div>
         </ScrollReveal>

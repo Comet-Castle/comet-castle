@@ -30,7 +30,8 @@ An iterative polish pass, worked through one item at a time. Check off as we go.
       continuous loop without the partial snap-back.
 
 ## 5. "Grab a block, let's play" (HowWeBuild)
-- [ ] Add more whitespace **above and below**; make the section a bit bigger.
+- [x] Done — added more vertical whitespace, increased the section scale, and
+      gave the block stage/static grid more breathing room.
 
 ## 6. Contact
 - [ ] Add more whitespace **above and below**.
