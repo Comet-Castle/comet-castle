@@ -2,6 +2,7 @@ import { howWeBuild } from "@/lib/content";
 import { COLORS } from "@/lib/constants";
 import { Container } from "@/components/ui/Container";
 import { SectionLabel } from "@/components/ui/SectionLabel";
+import { Sparkle } from "@/components/ui/Sparkle";
 import { ScrollReveal } from "@/components/interactions/ScrollReveal";
 import { SprinkleField } from "@/components/interactions/SprinkleField";
 import { BlockStage } from "@/components/interactions/BlockStage";
@@ -38,7 +39,7 @@ export function HowWeBuild() {
           {/* "drag me" cue — desktop pointer + motion only (hidden on touch). */}
           <DesktopOnly>
             <p className="mt-5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-yellow">
-              ✦ {howWeBuild.hint}
+              <Sparkle /> {howWeBuild.hint}
             </p>
           </DesktopOnly>
         </ScrollReveal>

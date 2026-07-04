@@ -1,7 +1,7 @@
 import { projects, work } from "@/lib/content";
 import { Container } from "@/components/ui/Container";
 import { SectionLabel } from "@/components/ui/SectionLabel";
-import { ScrollReveal } from "@/components/interactions/ScrollReveal";
+import { ScrollReveal, ScrollRevealGroup } from "@/components/interactions/ScrollReveal";
 import { LazyWorkCarousel } from "@/components/interactions/LazyWorkCarousel";
 
 /**
@@ -17,7 +17,7 @@ export function Work() {
   return (
     <section id="work" className="relative scroll-mt-20 bg-sand pb-20 md:pb-24">
       <Container className="pt-12 md:pt-16">
-        <ScrollReveal bounce className="mx-auto max-w-[560px] text-center">
+        <ScrollRevealGroup bounce className="mx-auto max-w-[560px] text-center">
           <SectionLabel accent="blue">{work.eyebrow}</SectionLabel>
           <h2 className="mt-3 font-display text-4xl font-extrabold leading-none tracking-tight text-navy md:text-[58px]">
             {work.heading}
@@ -25,7 +25,7 @@ export function Work() {
           <p className="mx-auto mt-2 max-w-md font-body text-lg text-muted">
             {work.lede}
           </p>
-        </ScrollReveal>
+        </ScrollRevealGroup>
 
         {/* All projects in SSR HTML for SEO / AT (the carousel is client-only). */}
         <ul className="sr-only">
@@ -36,9 +36,9 @@ export function Work() {
           ))}
         </ul>
 
-        <div className="mt-10">
+        <ScrollReveal drop delay={0.3} className="mt-10">
           <LazyWorkCarousel />
-        </div>
+        </ScrollReveal>
       </Container>
     </section>
   );

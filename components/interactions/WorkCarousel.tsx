@@ -69,6 +69,36 @@ export function WorkCarousel() {
   const [busy, setBusy] = useState(false);
   const [paused, setPaused] = useState(false);
 
+  // The browser-frame chrome "builds itself" once, the first time the
+  // carousel scrolls into view: traffic lights, then the URL bar, then the
+  // caption, then the screenshot badge. Later slide changes keep their own
+  // (shorter) per-slide caption timing instead of replaying the full build.
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const [built, setBuilt] = useState(false);
+  useEffect(() => {
+    if (reduced) return;
+    const el = rootRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setBuilt(true);
+            io.disconnect();
+            break;
+          }
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [reduced]);
+  const buildIn = built && !reduced;
+  // True only for the very first caption paint (the initial reveal, before
+  // any slide change) — later `go()` transitions use their own shorter delay.
+  const [hasChangedSlide, setHasChangedSlide] = useState(false);
+
   /** Guards against overlapping transitions (state is async; ref is synchronous). */
   const busyRef = useRef(false);
   const previewRef = useRef<HTMLDivElement | null>(null);
@@ -159,15 +189,19 @@ export function WorkCarousel() {
       const next = (((to % n) + n) % n);
       if (next === index) return;
 
+      setHasChangedSlide(true);
       busyRef.current = true;
       setBusy(true);
       const accent = ACCENT_HEX[projects[next].accent];
 
       if (!reduced) {
-        await deleteUrl();
-        // Reset wall to the left with the new colour, sweep to cover…
+        // Reset wall to the left with the new colour, sweep to cover while the
+        // URL clears at the same time — no dead pause before the wipe starts.
         wall.set({ x: "-125%", color: accent });
-        await wall.start({ x: "-14%", transition: { duration: 0.44, ease: EASE } });
+        await Promise.all([
+          wall.start({ x: "-14%", transition: { duration: 0.44, ease: EASE } }),
+          deleteUrl(),
+        ]);
         // …swap the slide while covered…
         setIndex(next);
         // …then peel the wall away to the right.
@@ -238,8 +272,14 @@ export function WorkCarousel() {
     touchStartX.current = null;
   };
 
+  // On the very first reveal, the caption waits for the chrome (traffic
+  // lights + URL bar) to finish building; after that, slide changes keep the
+  // shorter delay that's part of the splash-transition choreography.
+  const captionDelay = reduced ? 0 : !hasChangedSlide && buildIn ? 0.5 : 0.35;
+
   return (
     <div
+      ref={rootRef}
       className="relative"
       role="region"
       aria-label="Selected work"
@@ -253,7 +293,7 @@ export function WorkCarousel() {
         Now showing project {index + 1} of {n}: {current.name} ({current.tech})
       </p>
       <div className="relative">
-        <BrowserFrame url={typed} urlHref={`https://${current.url}`}>
+        <BrowserFrame url={typed} urlHref={`https://${current.url}`} buildIn={buildIn} buildDelay={0}>
           <div ref={previewRef} className="relative h-[300px] sm:h-[380px] md:h-[400px]">
             {/* Current slide only; remounting per project restarts the demo pan at the top. */}
             <div
@@ -303,7 +343,7 @@ export function WorkCarousel() {
               animate={{ y: 0, scale: 1, opacity: 1, rotate: 0 }}
               transition={{
                 duration: 0.6,
-                delay: reduced ? 0 : 0.35,
+                delay: captionDelay,
                 ease: [0.2, 1.6, 0.4, 1],
               }}
               className="absolute bottom-4 left-4 z-20 max-w-[calc(100%-12rem)] sm:max-w-none"
@@ -328,7 +368,14 @@ export function WorkCarousel() {
           </div>
         </BrowserFrame>
 
-        {current.image && <ScreenshotBadge projectName={current.name} href={`https://${current.url}`} />}
+        {current.image && (
+          <ScreenshotBadge
+            projectName={current.name}
+            href={`https://${current.url}`}
+            buildIn={buildIn && !hasChangedSlide}
+            buildDelay={0.85}
+          />
+        )}
 
         {/* Prev / next arrows (circular brick buttons). */}
         <button
@@ -353,16 +400,19 @@ export function WorkCarousel() {
         </button>
       </div>
 
-      {/* Pagination dots. */}
+      {/* Pagination dots. The active dot remounts (via the `key`) whenever it
+          becomes active, replaying its pop-in each time the slide changes. */}
       <div className="mt-6 flex justify-center gap-2.5">
         {projects.map((p, i) => (
           <button
-            key={p.id}
+            key={i === index ? `${p.id}-active-${index}` : p.id}
             type="button"
             aria-label={`Show ${p.name}`}
             aria-current={i === index}
             onClick={() => void go(i)}
-            className="dot-brick h-2.5 cursor-pointer rounded-full transition-[width,transform,box-shadow] duration-150"
+            className={`dot-brick h-2.5 cursor-pointer rounded-full transition-[width,transform,box-shadow] duration-150 ${
+              i === index && !reduced ? "cc-pop-in" : ""
+            }`}
             style={{
               width: i === index ? 26 : 10,
               background: i === index ? COLORS.blue : "#d4cdbe",

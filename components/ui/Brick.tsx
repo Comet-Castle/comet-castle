@@ -53,6 +53,8 @@ export interface BrickProps {
   disabled?: boolean;
   /** <button> click handler (ignored when `href` is set). */
   onClick?: () => void;
+  /** Extra inline styles (merged with the `--sh` shadow-colour variable). */
+  style?: CSSProperties;
   children: ReactNode;
 }
 
@@ -77,6 +79,7 @@ export function Brick({
   type = "button",
   disabled = false,
   onClick,
+  style: styleProp,
   children,
 }: BrickProps) {
   const isOutline = variant === "outline";
@@ -96,7 +99,7 @@ export function Brick({
   ].join(" ");
 
   // Custom properties need a cast to satisfy CSSProperties typing.
-  const style = { "--sh": shadowVar } as CSSProperties;
+  const style = { "--sh": shadowVar, ...styleProp } as CSSProperties;
 
   if (href) {
     // External link → plain anchor in a new tab.

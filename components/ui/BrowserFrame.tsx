@@ -28,25 +28,46 @@ export interface BrowserFrameProps {
   /** Body content (the page preview). Caller provides sizing + background. */
   children: ReactNode;
   className?: string;
+  /** Play the one-time chrome build-in (traffic lights, then the URL bar). */
+  buildIn?: boolean;
+  /** Delay (s) before the traffic lights pop in; the URL bar follows shortly after. */
+  buildDelay?: number;
 }
 
 /**
  * BrowserFrame — the browser-mockup chrome (traffic dots + URL pill) wrapping a
  * body slot. Reused by the Work grid fallback and the carousel.
+ *
+ * When `buildIn` is set, the chrome assembles itself once: traffic lights pop
+ * in first, then the URL bar drops in shortly after.
  */
-export function BrowserFrame({ url, urlHref, dotColors, children, className = "" }: BrowserFrameProps) {
+export function BrowserFrame({
+  url,
+  urlHref,
+  dotColors,
+  children,
+  className = "",
+  buildIn = false,
+  buildDelay = 0,
+}: BrowserFrameProps) {
+  const dotsStyle = buildIn ? { animationDelay: `${buildDelay}s` } : undefined;
+  const barStyle = buildIn ? { animationDelay: `${buildDelay + 0.15}s` } : undefined;
+
   return (
     <div
       className={`rounded-[24px] bg-white p-3 shadow-[0_12px_0_#e6e1d6,0_30px_50px_-22px_rgba(0,0,0,0.28)] ${className}`}
     >
       <div className="flex items-center gap-2 px-2 pb-3">
-        <TrafficLights colors={dotColors} />
+        <span className={buildIn ? "cc-pop-in" : ""} style={dotsStyle}>
+          <TrafficLights colors={dotColors} />
+        </span>
         {urlHref ? (
           <a
             href={urlHref}
             target="_blank"
             rel="noreferrer"
-            className="ml-2 flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[9px] bg-[#f4f2ec] px-3.5 py-1.5 font-mono text-[13px] font-semibold text-[#4d5868] transition-colors hover:bg-white focus-visible:outline-blue"
+            className={`ml-2 flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[9px] bg-[#f4f2ec] px-3.5 py-1.5 font-mono text-[13px] font-semibold text-[#4d5868] transition-[background-color,transform] duration-150 hover:-translate-y-0.5 hover:bg-white focus-visible:outline-blue ${buildIn ? "cc-drop-in" : ""}`}
+            style={barStyle}
             aria-label={`Open ${url} in a new tab`}
           >
             <span className="text-[#3aa76d]" aria-hidden="true">
@@ -55,7 +76,10 @@ export function BrowserFrame({ url, urlHref, dotColors, children, className = ""
             <span className="truncate">{url}</span>
           </a>
         ) : (
-          <span className="ml-2 flex flex-1 items-center gap-2 rounded-[9px] bg-[#f4f2ec] px-3.5 py-1.5 font-mono text-[13px] font-semibold text-[#4d5868]">
+          <span
+            className={`ml-2 flex flex-1 items-center gap-2 rounded-[9px] bg-[#f4f2ec] px-3.5 py-1.5 font-mono text-[13px] font-semibold text-[#4d5868] ${buildIn ? "cc-drop-in" : ""}`}
+            style={barStyle}
+          >
             <span className="text-[#3aa76d]" aria-hidden="true">
               🔒
             </span>

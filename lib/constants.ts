@@ -42,3 +42,12 @@ export const TIMING = {
 
 /** Tailwind-aligned breakpoints (px), for JS where media queries are needed. */
 export const BREAKPOINTS = { sm: 640, md: 768, lg: 1024, xl: 1280 } as const;
+
+/** Shared entrance/hover animation tuning (see ScrollReveal + revision 13 polish). */
+export const ANIM = {
+  /** Delay (s) between each child in a staggered `ScrollReveal` group. */
+  staggerStep: 0.08,
+  /** Small lift (px) + rotate (deg) used by playful hover micro-interactions. */
+  hoverLift: 4,
+  hoverRotate: 1.5,
+} as const;

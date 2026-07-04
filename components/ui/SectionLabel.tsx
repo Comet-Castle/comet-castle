@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Sparkle } from "@/components/ui/Sparkle";
 
 type Accent = "blue" | "red" | "yellow" | "navy";
 
@@ -34,11 +35,7 @@ export function SectionLabel({
       className={`inline-flex items-center gap-[7px] font-mono text-[12px] font-bold uppercase leading-none tracking-[0.16em] ${ACCENT[accent]} ${className}`}
     >
       {children}
-      {sparkle && (
-        <span aria-hidden="true" className="text-red">
-          ✦
-        </span>
-      )}
+      {sparkle && <Sparkle className="text-red" />}
     </span>
   );
 }

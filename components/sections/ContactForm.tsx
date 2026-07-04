@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, FormEvent, ReactNode } from "react";
 import { contact } from "@/lib/content";
 import { Brick } from "@/components/ui/Brick";
+import { ANIM } from "@/lib/constants";
+import { useReducedMotion } from "@/lib/hooks/useMediaQuery";
 
 /** Public Turnstile site key (undefined when Turnstile isn't configured). */
 const TURNSTILE_SITE = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
@@ -41,19 +43,32 @@ interface FieldLabelProps {
   color: FieldColor;
   htmlFor: string;
   float?: CSSProperties;
+  /** Stagger index — when `pop` is true, delays this label's entrance. */
+  popIndex?: number;
+  /** Play the pop-in once the form card itself has settled into view. */
+  pop?: boolean;
   children: ReactNode;
 }
 
-/** FieldLabel — floating coloured pill on a field's top border; a real label. */
-function FieldLabel({ color, htmlFor, float, children }: FieldLabelProps) {
+/** FieldLabel — floating coloured pill on a field's top border; a real label.
+ *  Pops in (staggered) once the surrounding form has revealed — the pop-in
+ *  lives on a wrapper `span` so it doesn't collide with the label's own
+ *  perpetual `cc-floaty` bob. The input it labels renders immediately
+ *  underneath, unanimated. */
+function FieldLabel({ color, htmlFor, float, popIndex = 0, pop = false, children }: FieldLabelProps) {
   return (
-    <label
-      htmlFor={htmlFor}
-      style={float}
-      className={`cc-floaty absolute -top-2.5 left-3.5 z-10 rounded-full px-2.5 py-1 font-body text-[11px] font-bold ${LABEL_FACE[color]}`}
+    <span
+      className={`absolute -top-2.5 left-3.5 z-10 ${pop ? "cc-pop-in" : ""}`}
+      style={pop ? { animationDelay: `${popIndex * ANIM.staggerStep}s` } : undefined}
     >
-      {children}
-    </label>
+      <label
+        htmlFor={htmlFor}
+        style={float}
+        className={`cc-floaty block rounded-full px-2.5 py-1 font-body text-[11px] font-bold ${LABEL_FACE[color]}`}
+      >
+        {children}
+      </label>
+    </span>
   );
 }
 
@@ -81,6 +96,33 @@ export function ContactForm() {
   const [tsError, setTsError] = useState("");
   const tsRef = useRef<HTMLDivElement>(null);
   const tsId = useRef<string | null>(null);
+
+  // The field labels pop in (staggered) once the form itself has scrolled
+  // into view — the form card's own entrance is handled by the parent
+  // `ScrollReveal` in `Contact.tsx`; this just watches the same element.
+  const reduced = useReducedMotion();
+  const formRef = useRef<HTMLFormElement>(null);
+  const [revealed, setRevealed] = useState(false);
+  useEffect(() => {
+    if (reduced) return;
+    const el = formRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setRevealed(true);
+            io.disconnect();
+            break;
+          }
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [reduced]);
+  const pop = revealed && !reduced;
 
   // Render the Turnstile widget when a site key is present.
   useEffect(() => {
@@ -180,6 +222,7 @@ export function ContactForm() {
 
   return (
     <form
+      ref={formRef}
       action="/api/contact"
       method="post"
       onSubmit={handleSubmit}
@@ -188,7 +231,13 @@ export function ContactForm() {
     >
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div className="relative">
-          <FieldLabel color="blue" htmlFor="name" float={{ animationDuration: "4.5s" }}>
+          <FieldLabel
+            color="blue"
+            htmlFor="name"
+            float={{ animationDuration: "4.5s" }}
+            pop={pop}
+            popIndex={0}
+          >
             {contact.fields.name.label}
           </FieldLabel>
           <input
@@ -208,6 +257,8 @@ export function ContactForm() {
             color="red"
             htmlFor="company"
             float={{ animationDuration: "5.2s", animationDelay: "0.4s" }}
+            pop={pop}
+            popIndex={1}
           >
             {contact.fields.company.label}
           </FieldLabel>
@@ -229,6 +280,8 @@ export function ContactForm() {
           color="navy"
           htmlFor="email"
           float={{ animationDuration: "4.8s", animationDelay: "0.2s" }}
+          pop={pop}
+          popIndex={2}
         >
           {contact.fields.email.label}
         </FieldLabel>
@@ -250,6 +303,8 @@ export function ContactForm() {
           color="yellow"
           htmlFor="message"
           float={{ animationDuration: "5.5s", animationDelay: "0.6s" }}
+          pop={pop}
+          popIndex={3}
         >
           {contact.fields.message.label}
         </FieldLabel>

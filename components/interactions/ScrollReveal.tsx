@@ -1,16 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import { Children, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { useReducedMotion } from "@/lib/hooks/useMediaQuery";
+import { ANIM } from "@/lib/constants";
 
 export interface ScrollRevealProps {
   children: ReactNode;
   /** Bouncy spring entrance (heading blocks) vs. soft slide (default). */
   bounce?: boolean;
+  /** "Block drop": falls from above and settles (see `.cc-drop-in` in globals.css). */
+  drop?: boolean;
   /** Delay in seconds before the entrance plays. */
   delay?: number;
   className?: string;
+  /** Passed through to the wrapper element for purely decorative content. */
+  ariaHidden?: boolean;
 }
 
 /**
@@ -19,13 +24,17 @@ export interface ScrollRevealProps {
  *
  * Renders plain visible markup for SSR + no-JS + reduced-motion users (a mount
  * gate prevents the "hidden until JS" problem), then reveals via an
- * IntersectionObserver + CSS transition on the client. Plays once per element.
+ * IntersectionObserver + CSS animation on the client. Plays once per element.
+ * Content already on-screen at mount (no scrolling needed) reveals immediately
+ * instead of waiting on an intersection crossing that might never happen.
  */
 export function ScrollReveal({
   children,
   bounce = false,
+  drop = false,
   delay = 0,
   className = "",
+  ariaHidden,
 }: ScrollRevealProps) {
   const reduced = useReducedMotion();
   const [mounted, setMounted] = useState(false);
@@ -40,6 +49,21 @@ export function ScrollReveal({
     if (!mounted || reduced) return;
     const el = ref.current;
     if (!el) return;
+
+    // Elements already on-screen at mount (e.g. content that starts within
+    // the first viewport, right below the hero) may never cross the IO's
+    // shrunk bottom margin via a scroll event — reveal them right away
+    // instead of waiting on an intersection that might not come. This is
+    // safe because the reveal is a CSS *animation* (below), not a
+    // *transition*: animations always play from their first keyframe when
+    // the class is applied, regardless of whether the browser painted a
+    // "before" frame first — unlike transitions, which need one.
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom > 0) {
+      setShown(true);
+      return;
+    }
+
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -58,21 +82,71 @@ export function ScrollReveal({
 
   // No-JS, SSR, first paint, or reduced motion → plain, visible content.
   if (!mounted || reduced) {
-    return <div className={className}>{children}</div>;
+    return (
+      <div className={className} aria-hidden={ariaHidden}>
+        {children}
+      </div>
+    );
   }
 
-  const style: CSSProperties = {
-    opacity: shown ? 1 : 0,
-    transform: shown ? "none" : bounce ? "translateY(34px) scale(0.92)" : "translateY(32px)",
-    transition: `opacity 0.6s ease, transform ${
-      bounce ? "0.85s cubic-bezier(0.2,1.4,0.4,1)" : "0.65s cubic-bezier(0.2,0.9,0.3,1)"
-    }`,
-    transitionDelay: `${delay}s`,
-  };
-
+  // Both modes are CSS animations (not transitions): invisible until shown,
+  // then play their keyframe once. Animations reliably play from frame 0
+  // regardless of prior paint state, which transitions can't guarantee —
+  // important for content that's already on-screen at mount.
+  const animClass = drop ? "cc-drop-in" : bounce ? "cc-bounce-up" : "cc-fade-up";
   return (
-    <div ref={ref} className={className} style={style}>
+    <div
+      ref={ref}
+      className={`${className} ${shown ? animClass : ""}`}
+      style={{ opacity: shown ? undefined : 0, animationDelay: `${delay}s` }}
+      aria-hidden={ariaHidden}
+    >
       {children}
+    </div>
+  );
+}
+
+export interface ScrollRevealGroupProps {
+  /** Each child is revealed in turn, `ANIM.staggerStep` seconds apart. */
+  children: ReactNode;
+  /** Bouncy spring entrance vs. soft slide (default) — applies to every child. */
+  bounce?: boolean;
+  /** "Block drop" entrance (see `ScrollReveal`) — applies to every child. */
+  drop?: boolean;
+  /** Extra delay (s) before the first child's entrance. */
+  startDelay?: number;
+  className?: string;
+  /** Class applied to each child's own wrapper (not the group container). */
+  itemClassName?: string;
+}
+
+/**
+ * ScrollRevealGroup — like `ScrollReveal`, but staggers each direct child in
+ * one after another (nav items, footer columns, form fields) instead of
+ * revealing the whole block at once.
+ */
+export function ScrollRevealGroup({
+  children,
+  bounce = false,
+  drop = false,
+  startDelay = 0,
+  className = "",
+  itemClassName = "",
+}: ScrollRevealGroupProps) {
+  const items = Children.toArray(children);
+  return (
+    <div className={className}>
+      {items.map((child, i) => (
+        <ScrollReveal
+          key={i}
+          bounce={bounce}
+          drop={drop}
+          delay={startDelay + i * ANIM.staggerStep}
+          className={itemClassName}
+        >
+          {child}
+        </ScrollReveal>
+      ))}
     </div>
   );
 }

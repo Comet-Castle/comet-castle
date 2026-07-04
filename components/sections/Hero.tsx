@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { hero } from "@/lib/content";
 import { Brick } from "@/components/ui/Brick";
 import { SectionLabel } from "@/components/ui/SectionLabel";
+import { Sparkle } from "@/components/ui/Sparkle";
 import { SprinkleField } from "@/components/interactions/SprinkleField";
 import { WaveComet } from "@/components/interactions/WaveComet";
 import { useFinePointer, useReducedMotion } from "@/lib/hooks/useMediaQuery";
@@ -29,6 +30,13 @@ export function Hero() {
   const enabled = fine && !reduced;
   const { loose, rebuild } = useTossPhysics(h1Ref, enabled);
 
+  // One-time mount flag so SSR + no-JS render everything plain and visible;
+  // the entrance sequence only plays once the client has hydrated.
+  const [mounted, setMounted] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setMounted(true), []);
+  const play = mounted && !reduced;
+
   const [w0, w1, w2, w3, w4] = hero.words;
   // White text-stroke gives the cutout "sticker" look from the mockup.
   const sticker = {
@@ -36,12 +44,32 @@ export function Hero() {
     paintOrder: "stroke fill",
   } as CSSProperties;
 
+  // The hero plays as one tight, continuous build on first mount. Every stage
+  // is given as an explicit start time (seconds) below so the timing is easy
+  // to read and retune — each stage starts while the previous one is still
+  // settling rather than waiting for it to fully finish.
+  const WORD_STAGGER = 0.06;
+  const EYEBROW_START = 0;
+  const WORDS_START = 0.12;
+  const COPY_START = 0.55;
+  const BUTTONS_START = 0.75;
+  const BUTTON_STAGGER = 0.08;
+  const HINT_START = 1.05;
+
+  const dropStyle = (i: number): CSSProperties =>
+    play ? { animationDelay: `${WORDS_START + i * WORD_STAGGER}s` } : {};
+
   return (
     <section id="top" className="relative z-40">
       <SprinkleField count={46} seed={11} />
 
       <div className="relative z-10 mx-auto flex min-h-[68vh] max-w-[940px] flex-col items-center justify-center px-6 pb-20 pt-36 text-center md:min-h-[76vh] md:py-24">
-        <SectionLabel accent="blue">{hero.eyebrow}</SectionLabel>
+        <span
+          className={`inline-block ${play ? "cc-drop-in" : ""}`}
+          style={play ? { animationDelay: `${EYEBROW_START}s` } : undefined}
+        >
+          <SectionLabel accent="blue">{hero.eyebrow}</SectionLabel>
+        </span>
 
         <h1
           ref={h1Ref}
@@ -49,34 +77,70 @@ export function Hero() {
           className="mt-4 font-display text-5xl font-extrabold leading-[0.92] tracking-tight text-navy sm:text-7xl md:text-[96px]"
         >
           {/* Each word is its own inline-block; `useTossPhysics` makes them
-              grabbable on desktop. The text stays in the DOM either way. */}
-          <span data-toss-word className="inline-block">
+              grabbable on desktop. The text stays in the DOM either way. On
+              first mount each word drops into place like a placed block,
+              staggered so the headline reads as assembling itself. */}
+          <span
+            data-toss-word
+            className={`inline-block ${play ? "cc-drop-in" : ""}`}
+            style={dropStyle(0)}
+          >
             {w0}
           </span>{" "}
-          <span data-toss-word className="inline-block">
+          <span
+            data-toss-word
+            className={`inline-block ${play ? "cc-drop-in" : ""}`}
+            style={dropStyle(1)}
+          >
             {w1}
           </span>
           <br />
-          <span data-toss-word className="inline-block">
+          <span
+            data-toss-word
+            className={`inline-block ${play ? "cc-drop-in" : ""}`}
+            style={dropStyle(2)}
+          >
             {w2}
           </span>{" "}
-          <span data-toss-word className="inline-block">
+          <span
+            data-toss-word
+            className={`inline-block ${play ? "cc-drop-in" : ""}`}
+            style={dropStyle(3)}
+          >
             {w3}
           </span>{" "}
-          <span data-toss-word className="inline-block text-red">
+          <span
+            data-toss-word
+            className={`inline-block text-red ${play ? "cc-drop-in" : ""}`}
+            style={dropStyle(4)}
+          >
             {w4}
           </span>
         </h1>
 
-        <p className="mt-6 max-w-2xl font-body text-lg text-muted md:text-xl">
+        <p
+          className={`mt-6 max-w-2xl font-body text-lg text-muted md:text-xl ${play ? "cc-fade-up" : ""}`}
+          style={play ? { animationDelay: `${COPY_START}s` } : undefined}
+        >
           {hero.lede}
         </p>
 
         <div className="mt-9 flex flex-wrap justify-center gap-4">
-          <Brick color="red" href={hero.primaryCta.href}>
+          <Brick
+            color="red"
+            href={hero.primaryCta.href}
+            className={play ? "cc-pop-in" : ""}
+            style={play ? { animationDelay: `${BUTTONS_START}s` } : undefined}
+          >
             {hero.primaryCta.label}
           </Brick>
-          <Brick color="navy" variant="outline" href={hero.secondaryCta.href}>
+          <Brick
+            color="navy"
+            variant="outline"
+            href={hero.secondaryCta.href}
+            className={play ? "cc-pop-in" : ""}
+            style={play ? { animationDelay: `${BUTTONS_START + BUTTON_STAGGER}s` } : undefined}
+          >
             {hero.secondaryCta.label}
           </Brick>
         </div>
@@ -84,8 +148,11 @@ export function Hero() {
         {/* Toss hint / rebuild — desktop pointer + motion only (hidden on touch). */}
         <div className="mt-6 flex min-h-[42px] flex-wrap items-center justify-center gap-4">
           {enabled && !loose && (
-            <span className="select-none font-body text-[13px] font-bold text-[#6a6459]">
-              ✦ {hero.tossHint}
+            <span
+              className={`select-none font-body text-[13px] font-bold text-[#6a6459] ${play ? "cc-fade-up" : ""}`}
+              style={play ? { animationDelay: `${HINT_START}s` } : undefined}
+            >
+              <Sparkle /> {hero.tossHint}
             </span>
           )}
           {enabled && loose && (

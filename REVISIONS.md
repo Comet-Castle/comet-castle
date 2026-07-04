@@ -66,8 +66,38 @@ An iterative polish pass, worked through one item at a time. Check off as we go.
       professional tone while keeping the playful brand feel.
 
 ## 13. Animation polish
-- [ ] Review animations throughout the site and tune timing, easing, reduced
-      motion behavior, and playful details.
+- [x] Done — added shared `ANIM` timing constants and a `ScrollRevealGroup`
+      stagger mode (used by the header, footer, contact-form fields, and the
+      Work section's eyebrow/heading/lede).
+- [x] Done — hero plays a single tight choreographed entrance on load: eyebrow
+      → words "drop in" (staggered fall + settle bounce) → lede fades up →
+      both CTAs pop → toss hint appears, tuned so it reads as one continuous
+      build instead of separate isolated beats.
+- [x] Done — contact-form field *labels* pop in (staggered) once the form
+      card itself has revealed; the inputs render immediately, unanimated.
+- [x] Done — header logo/nav and footer content stagger in (on load / on
+      scroll respectively); the ticker fades in on first scroll into view.
+- [x] Done — Work carousel "builds itself" once on first scroll-in: traffic
+      lights pop, then the URL bar drops in, then the caption, then the
+      screenshot badge; later slide changes keep their own shorter timing.
+      The active pagination dot replays its pop-in on every slide change.
+- [x] Done — added a reusable `Sparkle` (✦) component: an occasional
+      random-interval 1080° spin + scale-up, used in the hero/how-we-build
+      hints and `SectionLabel`.
+- [x] Done — the browser-frame URL pill now lifts on hover, matching the
+      lift used elsewhere (carousel caption pill, BuildBlock, ScreenshotBadge).
+- [x] Fixed — `ScrollReveal`'s entrances now use CSS *animations* instead of
+      *transitions*, so content already on-screen at page load (e.g. the Work
+      section, directly below the hero) actually plays its entrance instead
+      of silently skipping it (transitions need a painted "before" frame;
+      animations always play from frame 0 regardless of timing).
+- [x] Reduced motion unaffected — all new entrances/hovers reuse the existing
+      `useReducedMotion` guards (instant, no transform).
+
+## 17. SEO pass — meta + Open Graph images
+- [ ] Audit and complete per-page metadata (title/description templates,
+      canonical URLs) and add real Open Graph / Twitter card images (replacing
+      any defaults) so shared links render properly.
 
 ## 14. Hero physics collisions
 - [ ] Investigate having the tossed hero words interact/collide with selected
@@ -84,3 +114,15 @@ An iterative polish pass, worked through one item at a time. Check off as we go.
 - [x] Done — prev/next arrows now use the shared `.brick.sm` press behaviour
       (with confetti on click); pagination dots get a scaled-down `.dot-brick`
       press so the shadow doesn't overwhelm their small size.
+
+## 18. Investigate Turnstile warning
+- [ ] Local dev logs a recurring "[Cloudflare Turnstile] Error contacting
+      Turnstile, aborting clearance redemption" warning — confirm whether
+      it's expected without real Turnstile keys configured locally, or
+      whether it also occurs against real keys and needs a fix.
+
+## 19. Nav anchor re-click doesn't scroll
+- [ ] Clicking a nav link (e.g. "Work") when the URL hash already matches the
+      target section does nothing — the browser doesn't fire a navigation for
+      a same-hash anchor click, so if the user has scrolled away, clicking the
+      link again doesn't bring them back to the section.

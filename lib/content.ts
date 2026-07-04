@@ -68,7 +68,7 @@ export const hero = {
 /** Work section. */
 export const work = {
   eyebrow: "Selected work",
-  heading: "Sites we’ve shipped.",
+  heading: "Sites we’ve launched.",
   lede: "A look at custom client sites shaped around each brand, each audience, and each business goal.",
   previewBadge: {
     eyebrow: "Just a snapshot",
@@ -77,7 +77,7 @@ export const work = {
 } as const;
 
 /** Ticker ribbon words (repeated + scrolled in the marquee). */
-export const ticker = ["Design", "Build", "Ship", "Host", "Secure", "Scale"] as const;
+export const ticker = ["Design", "Build", "Deploy", "Host", "Secure", "Scale"] as const;
 
 /** Colours used by the "How we build" blocks (one-off section palette). */
 export type BuildBlockColor =

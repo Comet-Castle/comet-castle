@@ -5,6 +5,10 @@ import { Container } from "@/components/ui/Container";
 /**
  * SiteFooter — the closing strip: wordmark, tagline, and copyright.
  * Cream background, wraps gracefully on narrow screens.
+ *
+ * Renders plainly (no scroll-reveal): being the last element on the page, it
+ * can sit just outside a scroll-triggered IntersectionObserver's shrunk
+ * bottom margin at max scroll and never reveal — not worth the fragility.
  */
 export function SiteFooter() {
   return (

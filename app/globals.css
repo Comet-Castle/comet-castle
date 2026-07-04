@@ -171,6 +171,108 @@ body {
   animation: cc-bounce-dot 1.4s ease-in-out infinite;
 }
 
+/* ---------- Entrance polish (revision 13) ----------
+   A "block being placed" drop: falls from above, overshoots on landing, then
+   settles — reused by the hero words and the contact-form fields so the site's
+   content reads as if it's assembling itself, echoing the toy-block motif. */
+@keyframes cc-drop-in {
+  0% {
+    transform: translateY(-46px) scale(0.94);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(6px) scale(1.02);
+    opacity: 1;
+  }
+  80% {
+    transform: translateY(-2px) scale(1);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+.cc-drop-in {
+  /* `backwards` only (not `both`): holds the pre-animation frame during the
+     delay so nothing flashes in its resting position early, but releases
+     `transform` back to the stylesheet once the animation ends — needed so
+     hover states (e.g. the browser-frame URL bar) can take over afterward. */
+  animation: cc-drop-in 0.62s cubic-bezier(0.2, 0.8, 0.3, 1.3) backwards;
+}
+
+/* Fade + rise from below — used for the hero eyebrow/lede pair, which enters
+   as a softer beat between the words dropping in and the buttons popping. */
+@keyframes cc-fade-up {
+  0% {
+    transform: translateY(18px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.cc-fade-up {
+  animation: cc-fade-up 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+/* Bouncier fade-up — used by `ScrollReveal`'s `bounce` mode (heading blocks):
+   a slightly bigger rise with a springy overshoot on landing. */
+@keyframes cc-bounce-up {
+  0% {
+    transform: translateY(34px) scale(0.92);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+.cc-bounce-up {
+  animation: cc-bounce-up 0.85s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+/* Snappy scale-pop — used for the hero CTAs and the contact-form field
+   labels, which "click into place" rather than drop or fade. */
+@keyframes cc-pop-in {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.cc-pop-in {
+  /* `backwards` only (not `both`): holds the pre-animation frame during the
+     delay so nothing flashes at full size, but releases `transform` back to
+     the stylesheet once the animation ends — required so `.brick`'s own
+     hover/active press transforms can take over afterward. */
+  animation: cc-pop-in 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+
+/* A little "attention" beat for the ✦ sparkle accents (hint text, section
+   labels): a quick full-speed-then-ease-out 1080° spin with a slight
+   scale-up, then back to rest. Triggered at a random interval in JS. */
+@keyframes cc-sparkle-spin {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  60% {
+    transform: rotate(972deg) scale(1.1);
+  }
+  100% {
+    transform: rotate(1080deg) scale(1);
+  }
+}
+.cc-sparkle-spin {
+  transform-origin: 50% 50%;
+  animation: cc-sparkle-spin 0.7s cubic-bezier(0.1, 0.7, 0.2, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -178,7 +280,12 @@ body {
   .cc-marquee,
   .cc-floaty,
   .cc-demo-pan,
-  .cc-bounce-dot {
+  .cc-sparkle-spin,
+  .cc-bounce-dot,
+  .cc-drop-in,
+  .cc-fade-up,
+  .cc-bounce-up,
+  .cc-pop-in {
     animation: none !important;
   }
 }
