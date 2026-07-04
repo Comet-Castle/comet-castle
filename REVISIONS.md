@@ -18,16 +18,16 @@ An iterative polish pass, worked through one item at a time. Check off as we go.
       colour, looping blue→red→yellow. Speed halved (~5.2s per wipe).
 
 ## 3. Work carousel previews
-- [ ] Screenshots are **too short** — show too little of each site. Options:
-      zoom/crop to show more, or make them **full-height scrollable** images
-      inside the browser frame.
-- [ ] Splash transition currently has a **straight edge**; should be **wavy**.
-      The transition overall is rough and needs animation work.
+- [x] Done — screenshots now use full-page captures with a page-length-based
+      pan inside the browser frame; each new demo starts at the top.
+- [x] Done — splash transition now uses a wavy SVG wipe with shaped leading and
+      trailing edges, plus linked URL/badge/preview interactions.
 
 ## 4. Ticker (yellow banner: DESIGN ✦ BUILD ✦ SHIP ✦ HOST ✦ SECURE ✦ SCALE)
-- [ ] Text + stars must be **evenly spaced** and **fill the full section width**
-      so it reads as a seamless infinite scroll.
-- [ ] Currently **snaps back** partway — needs a smooth continuous loop.
+- [x] Done — text + stars are distributed across two identical full-width groups,
+      so each loop fills the section evenly.
+- [x] Done — marquee now translates by exactly one group width for a smooth,
+      continuous loop without the partial snap-back.
 
 ## 5. "Grab a block, let's play" (HowWeBuild)
 - [ ] Add more whitespace **above and below**; make the section a bit bigger.
@@ -35,3 +35,7 @@ An iterative polish pass, worked through one item at a time. Check off as we go.
 ## 6. Contact
 - [ ] Add more whitespace **above and below**.
 - [ ] Revise the **left-side email layout** — it currently feels tacked on.
+
+## 7. Global click confetti
+- [ ] Interactive elements should trigger the small decorative confetti burst
+      from the mockup on click/tap. Keep it disabled under reduced motion.

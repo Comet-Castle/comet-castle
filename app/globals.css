@@ -118,9 +118,10 @@ body {
   }
 }
 
-/* Marquee: content is duplicated; translate -50% loops seamlessly. */
+/* Marquee: two identical 50%-width groups; translate -50% loops seamlessly. */
 .cc-marquee {
-  animation: cc-marquee 30s linear infinite;
+  animation: cc-marquee 24s linear infinite;
+  will-change: transform;
 }
 
 /* Gentle float for the floating field-label pills. Duration/delay overridden inline. */
