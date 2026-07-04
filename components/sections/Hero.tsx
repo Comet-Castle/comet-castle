@@ -6,6 +6,7 @@ import { hero } from "@/lib/content";
 import { Brick } from "@/components/ui/Brick";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { SprinkleField } from "@/components/interactions/SprinkleField";
+import { WaveComet } from "@/components/interactions/WaveComet";
 import { useFinePointer, useReducedMotion } from "@/lib/hooks/useMediaQuery";
 import { useTossPhysics } from "@/lib/hooks/useTossPhysics";
 
@@ -94,6 +95,10 @@ export function Hero() {
           )}
         </div>
       </div>
+
+      {/* Wavy cream→sand divider at the hero's bottom (sand wedge below the
+          seam; cream + sprinkles show through above). Sits above the sprinkles. */}
+      <WaveComet />
     </section>
   );
 }

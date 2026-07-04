@@ -8,13 +8,14 @@ An iterative polish pass, worked through one item at a time. Check off as we go.
       shadow height + shadow → 0, with a snappier 0.07s press). Verify the feel.
 
 ## 2. WaveComet (colourful wave section separator)
-- [ ] White gap **above** the wave blocks the hero sparkles from showing through.
-- [ ] Anti-aliasing artifacts from the **two overlapping coloured layers**.
-      Switch to a single-path approach with the colour **transitioned** (e.g.
-      animate `stroke` colour, or a `background-position` % animation) instead of
-      stacking edge + base paths.
-- [ ] Animation **stops ~55% through**; should draw **100%** of the seam, then
-      loop from the start.
+- [x] White gap above the wave → fixed: the wave now lives at the **bottom of the
+      Hero** and paints a **sand wedge below** the seam, so the hero's cream +
+      sprinkles show through above it.
+- [x] AA artifacts → fixed: each colour is clipped to its own side of the wipe
+      edge (current = left, committed = right), so only one colour per pixel —
+      no double-stroke fringe.
+- [x] Stalled ~55% → fixed: it now does a clean **0→100% colour wipe** per brand
+      colour, looping blue→red→yellow. Speed halved (~5.2s per wipe).
 
 ## 3. Work carousel previews
 - [ ] Screenshots are **too short** — show too little of each site. Options:
