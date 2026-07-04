@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { motion, useAnimationControls } from "motion/react";
 import { projects, type ProjectAccent } from "@/lib/content";
 import { BrowserFrame } from "@/components/ui/BrowserFrame";
@@ -36,13 +35,6 @@ const ACCENT_BADGE: Record<ProjectAccent, string> = {
   yellow: "bg-yellow text-navy",
 };
 
-/** Traffic-light colour trios cycled per slide. */
-const DOT_TRIOS: readonly (readonly string[])[] = [
-  [COLORS.red, COLORS.yellow, COLORS.blue],
-  [COLORS.yellow, COLORS.blue, COLORS.red],
-  [COLORS.blue, COLORS.red, COLORS.yellow],
-];
-
 /** Shared easing for the splash sweep (from the mockup). */
 const EASE: [number, number, number, number] = [0.55, 0.02, 0.4, 1];
 
@@ -74,45 +66,86 @@ export function WorkCarousel() {
 
   /** Guards against overlapping transitions (state is async; ref is synchronous). */
   const busyRef = useRef(false);
-  const touchStartX = useRef<number | null>( null);
-  /** Tracks the URL-typing interval so rapid transitions don't overlap. */
-  const typeUrlTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const previewRef = useRef<HTMLDivElement | null>(null);
+  const touchStartX = useRef<number | null>(null);
+  /** Mirrors the URL text so delete/type animations don't read stale state. */
+  const typedRef = useRef(projects[0].url);
+  /** Tracks the URL typing/deleting timeout so rapid transitions don't overlap. */
+  const typeUrlTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wall = useAnimationControls();
+  const current = projects[index];
+  const [demoDurationMs, setDemoDurationMs] = useState<number>(TIMING.carouselAuto);
 
-  /** Type out a URL char-by-char for the address pill (instant when reduced).
-   *  Clears any in-flight typing first so rapid transitions don't stack. */
-  const typeUrl = useCallback(
-    (text: string) => {
-      if (typeUrlTimer.current) {
-        clearInterval(typeUrlTimer.current);
-        typeUrlTimer.current = null;
-      }
-      if (reduced) {
-        setTyped(text);
-        return;
-      }
-      setTyped("");
-      let i = 0;
-      const id = setInterval(() => {
-        i += 1;
-        setTyped(text.slice(0, i));
-        if (i >= text.length) {
-          clearInterval(id);
-          typeUrlTimer.current = null;
+  const setTypedValue = useCallback((value: string) => {
+    typedRef.current = value;
+    setTyped(value);
+  }, []);
+
+  const clearTypeUrlTimer = useCallback(() => {
+    if (typeUrlTimer.current) {
+      clearTimeout(typeUrlTimer.current);
+      typeUrlTimer.current = null;
+    }
+  }, []);
+
+  /** Delete the current URL from the address pill, one character at a time. */
+  const deleteUrl = useCallback(
+    () =>
+      new Promise<void>((resolve) => {
+        clearTypeUrlTimer();
+        if (reduced) {
+          setTypedValue("");
+          resolve();
+          return;
         }
-      }, 30);
-      typeUrlTimer.current = id;
-    },
-    [reduced],
+
+        const text = typedRef.current;
+        let i = text.length;
+        const tick = () => {
+          i -= 1;
+          setTypedValue(text.slice(0, Math.max(0, i)));
+          if (i <= 0) {
+            typeUrlTimer.current = null;
+            resolve();
+            return;
+          }
+          typeUrlTimer.current = setTimeout(tick, 22);
+        };
+        tick();
+      }),
+    [clearTypeUrlTimer, reduced, setTypedValue],
   );
 
-  // Clear any in-flight typing interval on unmount.
-  useEffect(
-    () => () => {
-      if (typeUrlTimer.current) clearInterval(typeUrlTimer.current);
-    },
-    [],
+  /** Type a URL into the address pill, one character at a time. */
+  const typeUrl = useCallback(
+    (text: string) =>
+      new Promise<void>((resolve) => {
+        clearTypeUrlTimer();
+        if (reduced) {
+          setTypedValue(text);
+          resolve();
+          return;
+        }
+
+        setTypedValue("");
+        let i = 0;
+        const tick = () => {
+          i += 1;
+          setTypedValue(text.slice(0, i));
+          if (i >= text.length) {
+            typeUrlTimer.current = null;
+            resolve();
+            return;
+          }
+          typeUrlTimer.current = setTimeout(tick, 30);
+        };
+        tick();
+      }),
+    [clearTypeUrlTimer, reduced, setTypedValue],
   );
+
+  // Clear any in-flight typing/deleting timeout on unmount.
+  useEffect(() => () => clearTypeUrlTimer(), [clearTypeUrlTimer]);
 
   /** Advance to slide `to` (wraps). Plays the splash sweep unless reduced. */
   const go = useCallback(
@@ -126,31 +159,69 @@ export function WorkCarousel() {
       const accent = ACCENT_HEX[projects[next].accent];
 
       if (!reduced) {
+        await deleteUrl();
         // Reset wall to the left with the new colour, sweep to cover…
-        wall.set({ x: "-125%", backgroundColor: accent });
-        await wall.start({ x: "0%", transition: { duration: 0.44, ease: EASE } });
+        wall.set({ x: "-125%", color: accent });
+        await wall.start({ x: "-14%", transition: { duration: 0.44, ease: EASE } });
         // …swap the slide while covered…
         setIndex(next);
         // …then peel the wall away to the right.
-        await wall.start({ x: "125%", transition: { duration: 0.47, ease: EASE } });
+        await wall.start({ x: "105%", transition: { duration: 0.47, ease: EASE } });
+        await typeUrl(projects[next].url);
       } else {
         setIndex(next);
+        await typeUrl(projects[next].url);
       }
 
-      typeUrl(projects[next].url);
       busyRef.current = false;
       setBusy(false);
     },
-    [index, n, reduced, wall, typeUrl],
+    [deleteUrl, index, n, reduced, wall, typeUrl],
   );
 
+  // Match each screenshot's dwell time to how far it has to pan. A tall page
+  // gets a longer timeout; a short page keeps the minimum timing.
+  useEffect(() => {
+    if (reduced || !current.image) return;
+
+    let cancelled = false;
+    const img = new window.Image();
+
+    const updateDuration = () => {
+      const frame = previewRef.current;
+      if (!frame || !img.naturalWidth || !img.naturalHeight || cancelled) return;
+
+      // `background-size: cover` scales by whichever axis fills the frame. The
+      // pan distance is the scaled screenshot height minus the visible frame.
+      const scale = Math.max(frame.clientWidth / img.naturalWidth, frame.clientHeight / img.naturalHeight);
+      const scaledHeight = img.naturalHeight * scale;
+      const panDistance = Math.max(0, scaledHeight - frame.clientHeight);
+      const duration = Math.max(
+        TIMING.workDemoMinDuration,
+        (panDistance / TIMING.workDemoScrollPxPerSecond) * 1000,
+      );
+
+      setDemoDurationMs(Math.round(duration));
+    };
+
+    img.onload = updateDuration;
+    img.src = current.image;
+    window.addEventListener("resize", updateDuration);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("resize", updateDuration);
+    };
+  }, [current.image, reduced]);
+
   // Auto-advance: a self-resetting timeout, paused while transitioning/hovering
-  // or under reduced motion.
+  // or under reduced motion. The timeout matches the calculated demo-pan length.
   useEffect(() => {
     if (reduced || paused || busy) return;
-    const id = setTimeout(() => void go(index + 1), TIMING.carouselAuto);
+    const delay = current.image ? demoDurationMs : TIMING.carouselAuto;
+    const id = setTimeout(() => void go(index + 1), delay);
     return () => clearTimeout(id);
-  }, [index, busy, paused, reduced, go]);
+  }, [index, busy, paused, reduced, go, demoDurationMs, current.image]);
 
   const onTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
@@ -161,8 +232,6 @@ export function WorkCarousel() {
     if (Math.abs(dx) > 40) void go(index + (dx < 0 ? 1 : -1));
     touchStartX.current = null;
   };
-
-  const current = projects[index];
 
   return (
     <div
@@ -179,39 +248,47 @@ export function WorkCarousel() {
         Now showing project {index + 1} of {n}: {current.name} ({current.tech})
       </p>
       <div className="relative">
-        <BrowserFrame url={typed} dotColors={DOT_TRIOS[index % DOT_TRIOS.length]}>
-          <div className="relative h-[300px] sm:h-[380px] md:h-[400px]">
-            {/* Slide layers (only the current is visible; swap happens under the wall). */}
-            {projects.map((p, i) => (
-              <div
-                key={p.id}
-                aria-hidden={i !== index}
-                className={`absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${ACCENT_BG[p.accent]}`}
-                style={{ opacity: i === index ? 1 : 0 }}
-              >
-                {p.image ? (
-                  <Image
-                    src={p.image}
-                    alt={`${p.name} website preview`}
-                    fill
-                    sizes="(min-width: 768px) 900px, 100vw"
-                    className="object-cover object-top"
-                  />
-                ) : (
-                  <span aria-hidden="true" className={`font-mono text-[13px] font-semibold ${ACCENT_INK[p.accent]}`}>
-                    ◇ {p.name.toLowerCase()}
-                  </span>
-                )}
-              </div>
-            ))}
+        <BrowserFrame url={typed} urlHref={`https://${current.url}`}>
+          <div ref={previewRef} className="relative h-[300px] sm:h-[380px] md:h-[400px]">
+            {/* Current slide only; remounting per project restarts the demo pan at the top. */}
+            <div
+              key={current.id}
+              className={`absolute inset-0 flex items-center justify-center ${ACCENT_BG[current.accent]}`}
+            >
+              {current.image ? (
+                <a
+                  href={`https://${current.url}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Open ${current.name} website in a new tab`}
+                  className={`cc-eye-cursor absolute inset-0 bg-cover bg-top bg-no-repeat ${reduced ? "" : "cc-demo-pan"}`}
+                  style={{
+                    backgroundImage: `url(${current.image})`,
+                    animationDuration: `${demoDurationMs}ms`,
+                  }}
+                />
+              ) : (
+                <span aria-hidden="true" className={`font-mono text-[13px] font-semibold ${ACCENT_INK[current.accent]}`}>
+                  ◇ {current.name.toLowerCase()}
+                </span>
+              )}
+            </div>
 
-            {/* Splash wall — sweeps across to mask the slide swap. */}
+            {/* Splash wall — a curvy paint wipe that masks the slide swap. */}
             {!reduced && (
-              <motion.div
+              <motion.svg
                 animate={wall}
-                initial={{ x: "-125%", backgroundColor: ACCENT_HEX[current.accent] }}
-                className="pointer-events-none absolute inset-0 z-10"
-              />
+                initial={{ x: "-125%", color: ACCENT_HEX[current.accent] }}
+                viewBox="0 0 140 100"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute inset-y-0 left-0 z-10 h-full w-[145%]"
+                aria-hidden="true"
+              >
+                <path
+                  d="M10 0 C-8 12 24 26 7 43 C-10 60 22 75 8 100 H118 C138 86 104 72 123 55 C142 38 108 16 126 0 Z"
+                  fill="currentColor"
+                />
+              </motion.svg>
             )}
 
             {/* Caption — remounts per slide so it drops in fresh each time. */}
@@ -224,16 +301,24 @@ export function WorkCarousel() {
                 delay: reduced ? 0 : 0.35,
                 ease: [0.2, 1.6, 0.4, 1],
               }}
-              className="absolute bottom-4 left-4 z-20 flex items-center gap-3 rounded-[14px] bg-white px-4 py-2 shadow-[0_6px_18px_rgba(0,0,0,0.14)]"
+              className="absolute bottom-4 left-4 z-20"
             >
-              <span className="font-display text-lg font-extrabold text-navy">
-                {current.name}
-              </span>
-              <span
-                className={`rounded-lg px-2.5 py-1 font-body text-[11px] font-bold ${ACCENT_BADGE[current.accent]}`}
+              <a
+                href={`https://${current.url}`}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Open ${current.name} website in a new tab`}
+                className="flex cursor-pointer items-center gap-3 rounded-[14px] bg-white px-4 py-2 shadow-[0_6px_18px_rgba(0,0,0,0.14)] transition-transform hover:-translate-y-0.5"
               >
-                {current.tech}
-              </span>
+                <span className="font-display text-lg font-extrabold text-navy">
+                  {current.name}
+                </span>
+                <span
+                  className={`rounded-lg px-2.5 py-1 font-body text-[11px] font-bold ${ACCENT_BADGE[current.accent]}`}
+                >
+                  {current.tech}
+                </span>
+              </a>
             </motion.div>
           </div>
         </BrowserFrame>
@@ -243,7 +328,7 @@ export function WorkCarousel() {
           type="button"
           aria-label="Previous project"
           onClick={() => void go(index - 1)}
-          className={`${arrowClass} left-[-6px] md:left-[-12px]`}
+          className={`${arrowClass} left-[-6px] cursor-pointer md:left-[-12px]`}
         >
           ‹
         </button>
@@ -251,7 +336,7 @@ export function WorkCarousel() {
           type="button"
           aria-label="Next project"
           onClick={() => void go(index + 1)}
-          className={`${arrowClass} right-[-6px] md:right-[-12px]`}
+          className={`${arrowClass} right-[-6px] cursor-pointer md:right-[-12px]`}
         >
           ›
         </button>
@@ -266,7 +351,7 @@ export function WorkCarousel() {
             aria-label={`Show ${p.name}`}
             aria-current={i === index}
             onClick={() => void go(i)}
-            className="h-2.5 rounded-full transition-all"
+            className="h-2.5 cursor-pointer rounded-full transition-all"
             style={{
               width: i === index ? 26 : 10,
               background: i === index ? COLORS.blue : "#d4cdbe",

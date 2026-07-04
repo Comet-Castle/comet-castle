@@ -21,6 +21,8 @@ function TrafficLights({ colors = DEFAULT_DOTS }: { colors?: readonly string[] }
 export interface BrowserFrameProps {
   /** URL shown in the address pill (no protocol). */
   url: string;
+  /** Optional destination for the URL pill. */
+  urlHref?: string;
   /** Traffic-light colours (3). Defaults to red/yellow/blue. */
   dotColors?: readonly string[];
   /** Body content (the page preview). Caller provides sizing + background. */
@@ -32,19 +34,34 @@ export interface BrowserFrameProps {
  * BrowserFrame — the browser-mockup chrome (traffic dots + URL pill) wrapping a
  * body slot. Reused by the Work grid fallback and the carousel.
  */
-export function BrowserFrame({ url, dotColors, children, className = "" }: BrowserFrameProps) {
+export function BrowserFrame({ url, urlHref, dotColors, children, className = "" }: BrowserFrameProps) {
   return (
     <div
       className={`rounded-[24px] bg-white p-3 shadow-[0_12px_0_#e6e1d6,0_30px_50px_-22px_rgba(0,0,0,0.28)] ${className}`}
     >
       <div className="flex items-center gap-2 px-2 pb-3">
         <TrafficLights colors={dotColors} />
-        <span className="ml-2 flex flex-1 items-center gap-2 rounded-[9px] bg-[#f4f2ec] px-3.5 py-1.5 font-mono text-[13px] font-semibold text-[#4d5868]">
-          <span className="text-[#3aa76d]" aria-hidden="true">
-            🔒
+        {urlHref ? (
+          <a
+            href={urlHref}
+            target="_blank"
+            rel="noreferrer"
+            className="ml-2 flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[9px] bg-[#f4f2ec] px-3.5 py-1.5 font-mono text-[13px] font-semibold text-[#4d5868] transition-colors hover:bg-white focus-visible:outline-blue"
+            aria-label={`Open ${url} in a new tab`}
+          >
+            <span className="text-[#3aa76d]" aria-hidden="true">
+              🔒
+            </span>
+            <span className="truncate">{url}</span>
+          </a>
+        ) : (
+          <span className="ml-2 flex flex-1 items-center gap-2 rounded-[9px] bg-[#f4f2ec] px-3.5 py-1.5 font-mono text-[13px] font-semibold text-[#4d5868]">
+            <span className="text-[#3aa76d]" aria-hidden="true">
+              🔒
+            </span>
+            <span className="truncate">{url}</span>
           </span>
-          <span className="truncate">{url}</span>
-        </span>
+        )}
       </div>
       <div className="overflow-hidden rounded-[16px]">{children}</div>
     </div>

@@ -23,8 +23,11 @@ export const CONFETTI_COLORS = [COLORS.blue, COLORS.red, COLORS.yellow, COLORS.n
 
 /** Animation timings ported from the mockup (see AGENTS §7). */
 export const TIMING = {
-  /** Carousel auto-advance interval (ms). */
-  carouselAuto: 4200,
+  /** Fallback carousel auto-advance interval (ms). Real screenshots calculate from page height. */
+  carouselAuto: 18000,
+  /** Work-demo pan speed (screen px/s) + minimum dwell for short pages. */
+  workDemoScrollPxPerSecond: 120,
+  workDemoMinDuration: 12000,
   /** Wave-comet draw + hold cycle (ms). */
   waveDraw: 2600,
   waveHold: 900,

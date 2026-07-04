@@ -51,7 +51,7 @@ export const nav = [
  */
 export const projects: Project[] = [
   { id: "concept-wraps", name: "Concept Wraps", tech: "WordPress", url: "conceptwraps.ca", accent: "blue", image: "/projects/concept-wraps.jpg" },
-  { id: "3d-vector", name: "3D Vector", tech: "WordPress", url: "3dvector.store", accent: "red" },
+  { id: "3d-vector", name: "3D Vector", tech: "WordPress", url: "3dvector.com", accent: "red", image: "/projects/3d-vector.jpg" },
   { id: "adrian-bradley", name: "adrianbradley.ca", tech: "React", url: "adrianbradley.ca", accent: "yellow", image: "/projects/adrian-bradley.jpg" },
 ];
 

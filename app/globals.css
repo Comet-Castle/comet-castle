@@ -107,6 +107,17 @@ body {
   }
 }
 
+@keyframes cc-demo-pan {
+  0%,
+  12% {
+    background-position: center top;
+  }
+  88%,
+  100% {
+    background-position: center bottom;
+  }
+}
+
 /* Marquee: content is duplicated; translate -50% loops seamlessly. */
 .cc-marquee {
   animation: cc-marquee 30s linear infinite;
@@ -115,6 +126,18 @@ body {
 /* Gentle float for the floating field-label pills. Duration/delay overridden inline. */
 .cc-floaty {
   animation: cc-floaty 4.5s ease-in-out infinite;
+}
+
+/* Work demos: one steady top-to-bottom pan. Duration is set per screenshot. */
+.cc-demo-pan {
+  animation: cc-demo-pan var(--demo-pan-duration, 18s) linear 1 both;
+}
+
+/* Playful eye cursor for clickable website previews. */
+.cc-eye-cursor,
+.cc-eye-cursor:hover {
+  cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%23fcfbf7%22%20stroke%3D%22%23142a52%22%20stroke-width%3D%222.5%22%20d%3D%22M2.5%2016S7.5%207%2016%207s13.5%209%2013.5%209-5%209-13.5%209S2.5%2016%202.5%2016Z%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%225.5%22%20fill%3D%22%230e7fd4%22%20stroke%3D%22%23142a52%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2214%22%20r%3D%221.7%22%20fill%3D%22white%22%2F%3E%3C%2Fsvg%3E") 16 16,
+    pointer;
 }
 
 /* Bouncing dots for the form's "submitting" state. */
@@ -137,6 +160,7 @@ body {
   }
   .cc-marquee,
   .cc-floaty,
+  .cc-demo-pan,
   .cc-bounce-dot {
     animation: none !important;
   }
