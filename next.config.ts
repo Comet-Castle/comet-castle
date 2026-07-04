@@ -8,10 +8,19 @@ import type { NextConfig } from "next";
  * rendering). It still meaningfully restricts everything else: frames,
  * connections, images/fonts, form actions, and object embeds. Turnstile
  * (Cloudflare) is allow-listed for script/frame/connect.
+ *
+ * Note: React needs `eval()` in DEV mode (stack reconstruction), so
+ * 'unsafe-eval' is added to script-src only outside production. Production
+ * builds never use eval.
  */
+const scriptSrc =
+  process.env.NODE_ENV === "production"
+    ? "'self' 'unsafe-inline' https://challenges.cloudflare.com"
+    : "'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com";
+
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+  `script-src ${scriptSrc}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
