@@ -81,5 +81,6 @@ An iterative polish pass, worked through one item at a time. Check off as we go.
       real thing" wording.
 
 ## 16. Work preview controls
-- [ ] Update the website preview carousel controls/buttons so they behave like
-      the other brick buttons on the site, including hover/press states.
+- [x] Done — prev/next arrows now use the shared `.brick.sm` press behaviour
+      (with confetti on click); pagination dots get a scaled-down `.dot-brick`
+      press so the shadow doesn't overwhelm their small size.

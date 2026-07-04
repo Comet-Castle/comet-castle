@@ -1,12 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { motion, useAnimationControls } from "motion/react";
 import { projects, type ProjectAccent } from "@/lib/content";
 import { BrowserFrame } from "@/components/ui/BrowserFrame";
 import { ScreenshotBadge } from "@/components/ui/ScreenshotBadge";
 import { COLORS, TIMING } from "@/lib/constants";
 import { useReducedMotion } from "@/lib/hooks/useMediaQuery";
+
+/** Shadow var for the arrows/dots — pairs with the cream brick face used site-wide. */
+const brickStyle = { "--sh": "var(--color-cream-shadow)" } as CSSProperties;
 
 /** Accent → solid colour (drives the splash wall + active dot). */
 const ACCENT_HEX: Record<ProjectAccent, string> = {
@@ -39,10 +43,10 @@ const ACCENT_BADGE: Record<ProjectAccent, string> = {
 /** Shared easing for the splash sweep (from the mockup). */
 const EASE: [number, number, number, number] = [0.55, 0.02, 0.4, 1];
 
-/** Arrow-button class — a circular white "brick" (hard shadow + press).
- *  Centered via -mt (half height) so hover/active translate is pure offset. */
+/** Arrow-button class — a circular white "brick" using the shared `.brick.sm`
+ *  press behaviour. Centered via -mt (half height) so the translate is pure offset. */
 const arrowClass =
-  "absolute top-1/2 z-30 -mt-[23px] flex h-[46px] w-[46px] items-center justify-center rounded-full bg-white font-display text-[22px] font-bold text-navy shadow-[0_5px_0_#e6e1d6] transition-transform duration-150 hover:-translate-y-[1px] active:translate-y-[5px] active:shadow-[0_0_0_#e6e1d6]";
+  "brick sm absolute top-1/2 z-30 -mt-[23px] flex h-[46px] w-[46px] items-center justify-center rounded-full bg-white font-display text-[22px] font-bold text-navy";
 
 /**
  * WorkCarousel — the portfolio showcase.
@@ -332,6 +336,8 @@ export function WorkCarousel() {
           aria-label="Previous project"
           onClick={() => void go(index - 1)}
           className={`${arrowClass} left-[-6px] cursor-pointer md:left-[-12px]`}
+          style={brickStyle}
+          data-confetti
         >
           ‹
         </button>
@@ -340,6 +346,8 @@ export function WorkCarousel() {
           aria-label="Next project"
           onClick={() => void go(index + 1)}
           className={`${arrowClass} right-[-6px] cursor-pointer md:right-[-12px]`}
+          style={brickStyle}
+          data-confetti
         >
           ›
         </button>
@@ -354,11 +362,12 @@ export function WorkCarousel() {
             aria-label={`Show ${p.name}`}
             aria-current={i === index}
             onClick={() => void go(i)}
-            className="h-2.5 cursor-pointer rounded-full transition-all"
+            className="dot-brick h-2.5 cursor-pointer rounded-full transition-[width,transform,box-shadow] duration-150"
             style={{
               width: i === index ? 26 : 10,
               background: i === index ? COLORS.blue : "#d4cdbe",
-            }}
+              "--sh": i === index ? "var(--color-blue-shadow)" : "#b8b0a0",
+            } as CSSProperties}
           />
         ))}
       </div>
