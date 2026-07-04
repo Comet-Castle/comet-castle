@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { motion, useAnimationControls } from "motion/react";
 import { projects, type ProjectAccent } from "@/lib/content";
 import { BrowserFrame } from "@/components/ui/BrowserFrame";
@@ -188,9 +189,19 @@ export function WorkCarousel() {
                 className={`absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${ACCENT_BG[p.accent]}`}
                 style={{ opacity: i === index ? 1 : 0 }}
               >
-                <span aria-hidden="true" className={`font-mono text-[13px] font-semibold ${ACCENT_INK[p.accent]}`}>
-                  ◇ {p.name.toLowerCase()}
-                </span>
+                {p.image ? (
+                  <Image
+                    src={p.image}
+                    alt={`${p.name} website preview`}
+                    fill
+                    sizes="(min-width: 768px) 900px, 100vw"
+                    className="object-cover object-top"
+                  />
+                ) : (
+                  <span aria-hidden="true" className={`font-mono text-[13px] font-semibold ${ACCENT_INK[p.accent]}`}>
+                    ◇ {p.name.toLowerCase()}
+                  </span>
+                )}
               </div>
             ))}
 

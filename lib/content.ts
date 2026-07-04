@@ -25,6 +25,10 @@ export interface Project {
   accent: ProjectAccent;
   /** Optional one-liner for the grid card. */
   tagline?: string;
+  /** Optional screenshot path in /public (e.g. "/projects/x.jpg"). When absent
+   *  the carousel shows the CSS-gradient placeholder. Regenerate via
+   *  scripts/capture-screenshots.mjs. */
+  image?: string;
 }
 
 /** Brand + contact (canonical domain used for OG / sitemap). */
@@ -46,9 +50,9 @@ export const nav = [
  * ➕ To add a site: copy one entry, edit the fields, save. Done.
  */
 export const projects: Project[] = [
-  { id: "concept-wraps", name: "Concept Wraps", tech: "WordPress", url: "conceptwraps.ca", accent: "blue" },
+  { id: "concept-wraps", name: "Concept Wraps", tech: "WordPress", url: "conceptwraps.ca", accent: "blue", image: "/projects/concept-wraps.jpg" },
   { id: "3d-vector", name: "3D Vector", tech: "WordPress", url: "3dvector.store", accent: "red" },
-  { id: "adrian-bradley", name: "adrianbradley.ca", tech: "React", url: "adrianbradley.ca", accent: "yellow" },
+  { id: "adrian-bradley", name: "adrianbradley.ca", tech: "React", url: "adrianbradley.ca", accent: "yellow", image: "/projects/adrian-bradley.jpg" },
 ];
 
 /** Hero. `words` are the individually-tossable heading tokens (Phase 3). */
