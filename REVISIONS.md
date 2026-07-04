@@ -34,8 +34,8 @@ An iterative polish pass, worked through one item at a time. Check off as we go.
       gave the block stage/static grid more breathing room.
 
 ## 6. Contact
-- [ ] Add more whitespace **above and below**.
-- [ ] Revise the **left-side email layout** — it currently feels tacked on.
+- [x] Done — added more whitespace above/below and scaled the section up.
+- [x] Done — moved the email into an integrated card with the reply badge.
 
 ## 7. Global click confetti
 - [x] Done — brick-style buttons/CTAs trigger the small decorative confetti burst

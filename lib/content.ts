@@ -118,6 +118,10 @@ export const contact = {
   heading: ["Let's build", "something fun."],
   lede: "Tell us about the project. We reply within a day — no pitch decks, no runaround.",
   badge: "replies within 24h",
+  emailCard: {
+    eyebrow: "Prefer email?",
+    label: "Write us directly",
+  },
   fields: {
     name: { label: "Name", placeholder: "John Doe", autoComplete: "name" },
     company: { label: "Company", placeholder: "ACME Ltd", autoComplete: "organization" },
