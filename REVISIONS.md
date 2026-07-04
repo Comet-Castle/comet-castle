@@ -62,8 +62,8 @@ An iterative polish pass, worked through one item at a time. Check off as we go.
       buttons that already appear in the hero.
 
 ## 12. Copy pass
-- [ ] Review and revise site copy that still feels off. Keep copy changes in
-      `lib/content.ts` only.
+- [x] Done — revised hero, work, and how-we-build copy for a cleaner, more
+      professional tone while keeping the playful brand feel.
 
 ## 13. Animation polish
 - [ ] Review animations throughout the site and tune timing, easing, reduced
@@ -72,3 +72,12 @@ An iterative polish pass, worked through one item at a time. Check off as we go.
 ## 14. Hero physics collisions
 - [ ] Investigate having the tossed hero words interact/collide with selected
       on-screen elements instead of only the viewport edges.
+
+## 15. Work preview screenshot badge
+- [ ] Add a small badge to the bottom of the website preview window noting that
+      it is a static screenshot and inviting visitors to open the live website
+      for the full experience.
+
+## 16. Work preview controls
+- [ ] Update the website preview carousel controls/buttons so they behave like
+      the other brick buttons on the site, including hover/press states.

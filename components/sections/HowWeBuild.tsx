@@ -23,12 +23,12 @@ export function HowWeBuild() {
       <SprinkleField count={30} colors={SPRINKLE_COLORS} seed={22} />
 
       <Container className="relative z-10 text-center">
-        <ScrollReveal bounce className="mx-auto max-w-[560px]">
+        <ScrollReveal bounce className="mx-auto max-w-[760px]">
           <SectionLabel accent="yellow">{howWeBuild.eyebrow}</SectionLabel>
           <h2 className="mt-4 font-display text-4xl font-extrabold leading-none tracking-tight text-white md:text-[60px]">
             {howWeBuild.heading}
           </h2>
-          <p className="mx-auto mt-4 max-w-[620px] font-body text-lg text-[#aeb8cc] md:text-xl">
+          <p className="mx-auto mt-4 max-w-[720px] font-body text-lg text-[#aeb8cc] md:text-xl">
             {howWeBuild.ledePrefix}{" "}
             <strong className="font-extrabold text-white">
               {howWeBuild.ledeHighlight}

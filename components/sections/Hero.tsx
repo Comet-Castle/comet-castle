@@ -68,7 +68,7 @@ export function Hero() {
           </span>
         </h1>
 
-        <p className="mt-6 max-w-xl font-body text-lg text-muted md:text-xl">
+        <p className="mt-6 max-w-2xl font-body text-lg text-muted md:text-xl">
           {hero.lede}
         </p>
 

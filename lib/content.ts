@@ -58,19 +58,18 @@ export const projects: Project[] = [
 /** Hero. `words` are the individually-tossable heading tokens (Phase 3). */
 export const hero = {
   eyebrow: "Boutique web studio",
-  words: ["Websites", "built", "brick", "by", "brick."],
-  lede: "Unique, eye-catching sites on modern platforms. We design, build & keep them running — you focus on the business.",
+  words: ["Websites", "that", "stand", "out", "online."],
+  lede: "Unique, eye-catching sites on modern platforms. We design, build, and keep them running so you can focus on the business.",
   primaryCta: { label: "Start a project →", href: "#contact" },
   secondaryCta: { label: "See our work", href: "#work" },
-  // TODO(copy): finalize the toss hint once the interaction lands (Phase 3).
-  tossHint: "grab the words & toss them",
+  tossHint: "grab the words & give them a toss",
 } as const;
 
 /** Work section. */
 export const work = {
   eyebrow: "Selected work",
-  heading: "Swipe the shelf.",
-  lede: "Center one's in focus — watch it splash to the next.",
+  heading: "Sites we’ve shipped.",
+  lede: "A look at custom client sites shaped around each brand, each audience, and each business goal."
 } as const;
 
 /** Ticker ribbon words (repeated + scrolled in the marquee). */
@@ -95,15 +94,15 @@ export interface BuildBlock {
 /** How-we-build section. */
 export const howWeBuild = {
   eyebrow: "How we build",
-  heading: "Grab a block, let's play.",
+  heading: "Built with the right mix.",
   // lede is composed: prefix + <highlight> + suffix (lets us bold the middle).
-  ledePrefix: "Drag the blocks. Snap them together. Every site is built by",
+  ledePrefix: "A practical mix of platforms, hosting, and support. Every site is built by",
   ledeHighlight: "real web engineers",
-  ledeSuffix: "— AI-assisted, never vibe-coded.",
-  hint: "drag me — snap us together",
+  ledeSuffix: "using AI-assisted workflows and careful human review.",
+  hint: "drag the pieces — shape the plan",
   blocks: [
-    { id: "ai", title: "AI-Assisted", subtitle: "Engineer Built", color: "ink" },
-    { id: "you", title: "You", subtitle: "the customer", color: "cream" },
+    { id: "ai", title: "AI Tools", subtitle: "Human led", color: "ink" },
+    { id: "you", title: "Client", subtitle: "Your vision", color: "cream" },
     { id: "nextjs", title: "Next.js", subtitle: "Modern speed", color: "blue" },
     { id: "wordpress", title: "WordPress", subtitle: "Familiar & flexible", color: "yellow" },
     { id: "react", title: "React", subtitle: "App-fast & slick", color: "red" },
