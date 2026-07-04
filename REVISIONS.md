@@ -42,5 +42,21 @@ An iterative polish pass, worked through one item at a time. Check off as we go.
       from the mockup on pointer action; disabled under reduced motion.
 
 ## 8. Header
-- [ ] Header should not be sticky.
-- [ ] Make the header a little bigger.
+- [x] Done — header is no longer sticky.
+- [x] Done — increased logo/nav/header spacing so the header feels bigger.
+
+## 9. Logos / favicon
+- [ ] Update the site logos and favicon assets to match the revised branding.
+
+## 10. Contact form completion
+- [ ] Finish off the contact form itself: final validation/error polish,
+      anti-spam configuration, and production email-send verification.
+
+## 11. Mobile polish
+- [ ] Fix the yellow ticker/banner (`DESIGN ✦ BUILD ✦ SHIP...`) on mobile.
+- [ ] On mobile, reorder Contact so the form appears first, followed by the
+      preferred-email block.
+
+## 12. Copy pass
+- [ ] Review and revise site copy that still feels off. Keep copy changes in
+      `lib/content.ts` only.
