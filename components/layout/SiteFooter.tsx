@@ -1,4 +1,5 @@
-import { footer } from "@/lib/content";
+import Image from "next/image";
+import { footer, site } from "@/lib/content";
 import { Container } from "@/components/ui/Container";
 
 /**
@@ -9,9 +10,13 @@ export function SiteFooter() {
   return (
     <footer className="bg-cream">
       <Container className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 py-8 text-center sm:justify-between">
-        <span className="font-display text-base font-extrabold leading-[0.82]">
-          <span className="text-blue">COMET</span> <span className="text-red">CASTLE</span>
-        </span>
+        <Image
+          src="/brand/logo/comet-castle-short-colour-light.svg"
+          alt={site.name}
+          width={221}
+          height={62}
+          className="h-8 w-auto"
+        />
         <span className="font-body text-[13px] font-medium text-[#5f5a4f]">
           {footer.tagline}
         </span>

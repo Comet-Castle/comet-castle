@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { nav, site } from "@/lib/content";
 import { Brick } from "@/components/ui/Brick";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Container } from "@/components/ui/Container";
 
 /**
@@ -12,14 +13,13 @@ import { Container } from "@/components/ui/Container";
 export function SiteHeader() {
   return (
     <header className="relative z-50 bg-cream/90">
-      <Container className="flex items-center justify-between py-5 md:py-6">
+      <Container className="flex items-center justify-between py-3 md:py-4">
         <Link
           href="#top"
           aria-label={`${site.name} — home`}
-          className="flex flex-col font-display text-[24px] font-extrabold leading-[0.82] tracking-tight no-underline md:text-[28px]"
+          className="block no-underline"
         >
-          <span className="text-blue">COMET</span>
-          <span className="text-red">CASTLE</span>
+          <BrandLogo className="w-[230px] md:w-[281px]" />
         </Link>
 
         <nav className="flex items-center gap-2 md:gap-3" aria-label="Primary">

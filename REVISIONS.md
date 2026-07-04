@@ -46,7 +46,7 @@ An iterative polish pass, worked through one item at a time. Check off as we go.
 - [x] Done — increased logo/nav/header spacing so the header feels bigger.
 
 ## 9. Logos / favicon
-- [ ] Update the site logos and favicon assets to match the revised branding.
+- [x] Done — updated header/footer logos and wired the revised favicon assets.
 
 ## 10. Contact form completion
 - [ ] Finish off the contact form itself: final validation/error polish,
@@ -60,3 +60,7 @@ An iterative polish pass, worked through one item at a time. Check off as we go.
 ## 12. Copy pass
 - [ ] Review and revise site copy that still feels off. Keep copy changes in
       `lib/content.ts` only.
+
+## 13. Animation polish
+- [ ] Review animations throughout the site and tune timing, easing, reduced
+      motion behavior, and playful details.
