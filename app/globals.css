@@ -53,6 +53,36 @@ body {
   border-radius: 4px;
 }
 
+/* ---------- Brick button (neobrutalist press — exact port of the mockup) ----------
+   `--sh` carries the shadow colour (set inline per instance). Hover sinks the
+   brick slightly (shadow shrinks); active drops it the full shadow height with
+   the shadow collapsing to 0 and a snappier transition. */
+.brick {
+  box-shadow: 0 8px 0 var(--sh, #0a5fa8);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.brick:hover {
+  transform: translateY(2px);
+  box-shadow: 0 6px 0 var(--sh, #0a5fa8);
+}
+.brick:active {
+  transform: translateY(8px);
+  box-shadow: 0 0 0 var(--sh, #0a5fa8);
+  transition-duration: 0.07s;
+}
+.brick.sm {
+  box-shadow: 0 5px 0 var(--sh, #0a5fa8);
+}
+.brick.sm:hover {
+  transform: translateY(1.5px);
+  box-shadow: 0 3.5px 0 var(--sh, #0a5fa8);
+}
+.brick.sm:active {
+  transform: translateY(5px);
+  box-shadow: 0 0 0 var(--sh, #0a5fa8);
+  transition-duration: 0.07s;
+}
+
 /* ---------- Ambient animations (decorative; paused under reduced motion) ----------
    The signature interactions (toss, carousel, drag-snap, confetti, wave, sprinkles)
    arrive in later phases. These two are cheap ambient loops used by the Ticker and

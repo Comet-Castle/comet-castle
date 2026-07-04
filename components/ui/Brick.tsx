@@ -31,15 +31,10 @@ const SIZE: Record<BrickSize, string> = {
   sm: "px-5 py-2.5 text-[15px] rounded-[12px]",
 };
 
-/**
- * Press effect per size: a resting hard shadow that shortens on hover (brick
- * lifts) and collapses on active (brick is pushed flush). `--sh` carries the
- * shadow colour, set inline per instance.
- */
-const PRESS: Record<BrickSize, string> = {
-  md: "shadow-[0_8px_0_var(--sh)] hover:shadow-[0_6px_0_var(--sh)] hover:-translate-y-[1.5px] active:translate-y-2 active:shadow-[0_0_0_var(--sh)]",
-  sm: "shadow-[0_5px_0_var(--sh)] hover:shadow-[0_3.5px_0_var(--sh)] hover:-translate-y-[1px] active:translate-y-[5px] active:shadow-[0_0_0_var(--sh)]",
-};
+// The press effect (resting hard shadow + hover/active transforms) lives in
+// the `.brick` / `.brick.sm` classes in app/globals.css — an exact port of the
+// reference mockup's button behaviour. `--sh` (set inline per instance) carries
+// the shadow colour.
 
 export interface BrickProps {
   /** Brand colour of the brick face (drives the paired shadow). */
@@ -91,12 +86,12 @@ export function Brick({
     : FILL[color];
 
   const classes = [
-    "inline-flex items-center justify-center gap-2 font-display font-bold leading-none select-none no-underline",
-    "transition-[transform,box-shadow] duration-150 ease-out cursor-pointer",
+    "inline-flex items-center justify-center gap-2 font-display font-bold leading-none select-none no-underline cursor-pointer",
     "disabled:pointer-events-none disabled:opacity-60",
+    "brick",
+    size === "sm" ? "sm" : "",
     face,
     SIZE[size],
-    PRESS[size],
     className,
   ].join(" ");
 
