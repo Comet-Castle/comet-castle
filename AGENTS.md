@@ -5,8 +5,8 @@
 
 ## 1. What this project is
 
-A marketing site for **Comet Castle**, a boutique web studio. Tagline: _"Websites built brick
-by brick."_ It is a faithful, modern rebuild of the static mockup at
+A marketing site for **Comet Castle**, a boutique web studio. Tagline: _"Boutique web
+studio."_ It is a faithful, modern rebuild of the static mockup at
 [`reference/mockup.html`](./reference/mockup.html) (the **source of truth** for the design),
 rebuilt on Next.js. The design language is **neobrutalist / toy-block (LEGO-like)**: cream
 "paper" backgrounds, bold rounded display type, hard offset shadows that read as 3D bricks,

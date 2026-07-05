@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Brick } from "@/components/ui/Brick";
 import { SectionLabel } from "@/components/ui/SectionLabel";
+
+export const metadata: Metadata = {
+  title: "Page not found",
+  description: "This page drifted off like a comet. Let's get you back to Comet Castle.",
+  robots: { index: false, follow: false },
+};
 
 /**
  * Branded 404 page. Kept lightweight (no client interactions) so it's fast and

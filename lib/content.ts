@@ -136,6 +136,6 @@ export const contact = {
 
 /** Footer. */
 export const footer = {
-  tagline: "Boutique websites, built to stand out.",
+  tagline: "Boutique web studio.",
   copyright: `© ${new Date().getFullYear()} Comet Castle`,
 } as const;

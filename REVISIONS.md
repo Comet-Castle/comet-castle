@@ -95,9 +95,18 @@ An iterative polish pass, worked through one item at a time. Check off as we go.
       `useReducedMotion` guards (instant, no transform).
 
 ## 17. SEO pass — meta + Open Graph images
-- [ ] Audit and complete per-page metadata (title/description templates,
-      canonical URLs) and add real Open Graph / Twitter card images (replacing
-      any defaults) so shared links render properly.
+- [x] Done — audited `layout.tsx` metadata (title template, description,
+      canonical, JSON-LD, icons/manifest) and confirmed sitemap/robots are
+      wired correctly; all static assets (favicons, manifest, sitemap.xml,
+      robots.txt) resolve.
+- [x] Done — the 404 page now has its own title/description and
+      `noindex, nofollow` robots directive instead of inheriting the
+      homepage's.
+- [x] Done — rebuilt the Open Graph / Twitter card image (`opengraph-image.tsx`,
+      shared by `twitter-image.tsx`) to actually match the brand instead of the
+      generic sans-serif placeholder: the real logo SVG (inlined as a data URI —
+      Satori can't resolve site-relative image paths) centered over the same
+      seeded sprinkle-field pattern used on the Hero, rendered as a static frame.
 
 ## 14. Hero physics collisions
 - [ ] Investigate having the tossed hero words interact/collide with selected

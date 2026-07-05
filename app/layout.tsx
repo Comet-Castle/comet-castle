@@ -35,7 +35,7 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "Comet Castle — Websites built brick by brick.",
+    default: "Comet Castle — Boutique web studio.",
     template: "%s — Comet Castle",
   },
   description: DESCRIPTION,
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     "Comet Castle",
   ],
   openGraph: {
-    title: "Comet Castle — Websites built brick by brick.",
+    title: "Comet Castle — Boutique web studio.",
     description: DESCRIPTION,
     url: site.url,
     siteName: site.name,
@@ -60,7 +60,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Comet Castle — Websites built brick by brick.",
+    title: "Comet Castle — Boutique web studio.",
     description: DESCRIPTION,
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
@@ -90,7 +90,7 @@ const jsonLd = {
   description: DESCRIPTION,
   url: site.url,
   email: site.email,
-  slogan: "Websites built brick by brick.",
+  slogan: "Boutique web studio.",
   areaServed: "CA",
 };
 
