@@ -195,11 +195,15 @@ This site is animation- and interaction-heavy, so a11y must be deliberate:
 `reference/extracted.html` contains the original vanilla-JS implementations. These four are
 non-trivial — port carefully and **comment the math**:
 
-1. **`TossHeading` (hero physics)** — `_setupHeroToss`. Words are draggable; on release they fly
-   with gravity, bounce off viewport edges with restitution, settle to rest, and can be
-   "rebuilt" (spring back). A scroll listener injects velocity while words are loose.
-   Constants: `G=2600`, `REST=0.42`, `FLOOR_PAD=8`. Port the rAF loop as a React hook
-   (`useTossPhysics`) driving `motion` `useMotionValue`s. **Reduced motion:** words stay static.
+1. **Hero physics (`useTossPhysics`)** — SHIPPED, and evolved past the original mockup.
+   The custom rAF hook was **replaced with a Matter.js engine** (revision 14) so words are
+   real rigid bodies that collide with page elements (any `[data-toss-collider]`), not just
+   viewport edges, plus a "physics playground" (game mode, gravity/bounce sliders, a physics
+   bomb). The DOM words remain the visual layer only. **See
+   [`docs/HERO_PHYSICS.md`](./docs/HERO_PHYSICS.md) for the full, current spec** (page-coordinate
+   sim, ink-fit body sizing, grab-point pin, anti-tunnelling, colliders, playground controls,
+   hook API). The mockup's `_setupHeroToss` constants (`G=2600`, `REST=0.42`, `FLOOR_PAD=8`)
+   are historical. **Reduced motion / touch:** the hook no-ops; the heading is static text.
 
 2. **`WaveComet`** — `_setupWaveComet`. An SVG path is built from `y(t) = 33 + 13·sin(πt·3.2) −
    8·sin(πt·6.1+1.1)` across N=72 points; the seam is drawn with `stroke-dashoffset` animation

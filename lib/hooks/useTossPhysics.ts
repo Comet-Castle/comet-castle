@@ -139,7 +139,7 @@ const SCROLL_KICK = 0.05;
  * collide with any element marked `data-toss-collider` (e.g. the Work browser
  * frame), and can land on an edge and naturally tip/slide/fall off.
  *
- * Architecture (see docs/WORD_PHYSICS_INTERACTIONS.md):
+ * Architecture (see docs/HERO_PHYSICS.md):
  * - The semantic hero text always renders; this only adds a visual transform.
  * - One dynamic Matter body per `[data-toss-word]`, sized from the *unrotated*
  *   DOM box (measured once, re-measured on resize) — never from the live
@@ -301,7 +301,7 @@ export function useTossPhysics(
       // adds ~0.05h of slack above the caps and ~0.20h of empty space below the
       // baseline. Sizing the body to that band (and centering it there) makes a
       // resting word sit on its letters instead of ~17px too low, so it isn't
-      // half-clipped at the viewport floor. See docs/WORD_PHYSICS_INTERACTIONS.md.
+      // half-clipped at the viewport floor. See docs/HERO_PHYSICS.md.
       const INK_TOP = 0.05;
       const INK_BOTTOM = 0.8;
       const bodyH = r.height * (INK_BOTTOM - INK_TOP);

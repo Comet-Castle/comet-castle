@@ -40,7 +40,7 @@ export const TIMING = {
   blockGrid: 8,
 } as const;
 
-/** Physics playground game-mode tuning (see docs/PHYSICS_PLAYGROUND.md). */
+/** Physics playground game-mode tuning (see docs/HERO_PHYSICS.md). */
 export const GAME = {
   /** Min relative impact speed (Matter velocity units, px/sub-step) for a
    *  word↔collider contact to count as a "bonk" — filters out gentle rest

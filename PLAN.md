@@ -7,10 +7,11 @@ checkpoint you can stop at. Read [`AGENTS.md`](./AGENTS.md) first for stack/conv
 > `reference/extracted.html`. Numbers quoted below come from the original JS — keep them in
 > `lib/constants.ts`.
 
-> **Status (2026-07-03):** Phases 0–5 complete & committed; the full site (all sections,
-> interactions, contact form → Mailgun, SEO/a11y) builds clean and is deploy-ready. Phase 6
-> (this page — performance review, docs, deploy checklist) is finalizing. Remaining real-world
-> items: add Mailgun + Turnstile keys at deploy time, swap in real portfolio screenshots.
+> **Status (2026-07-05):** Phases 0–6 complete & committed — the full site builds clean and is
+> deploy-ready. Since then an ongoing **revision pass** (tracked in git history) has layered on
+> polish: the Matter.js hero physics + playground ([`docs/HERO_PHYSICS.md`](./docs/HERO_PHYSICS.md)),
+> the SEO/OG pass, and Vercel Analytics + Speed Insights. Remaining real-world items: add Mailgun
+> + Turnstile keys at deploy time, and swap in real portfolio screenshots.
 
 Legend: ✅ acceptance gate · 🎨 design reference in `extracted.html` · ⚠️ flag/decision needed.
 

@@ -1,6 +1,6 @@
 # Comet Castle
 
-Marketing site for **Comet Castle** — a boutique web studio ("Websites built brick by brick.").
+Marketing site for **Comet Castle** — a boutique web studio.
 
 A faithful, modern rebuild of `mockup.html` as a **Next.js 16** (App Router) app with
 **TypeScript**, **Tailwind CSS v4**, and **Motion (Framer Motion)**. Static, hardcoded
@@ -56,15 +56,18 @@ reference/    # Original mockup (source of truth for design)
 ## Documentation
 
 - [`AGENTS.md`](./AGENTS.md) — project conventions, stack, and how to work in this repo.
-- [`PLAN.md`](./PLAN.md) — incremental, step-by-step build plan.
+- [`PLAN.md`](./PLAN.md) — the incremental build plan (Phases 0–6, all complete).
+- [`docs/HERO_PHYSICS.md`](./docs/HERO_PHYSICS.md) — the Matter.js hero word-toss + physics
+  playground: engine architecture, how to add a collider, and the control/hook API.
 - [`docs/MAILGUN.md`](./docs/MAILGUN.md) — Mailgun domain verification & env configuration.
 
 ## Performance & accessibility
 
 - The page is statically prerendered (`/` is `○ Static`); only `/api/contact` is dynamic.
 - Interactive pieces are **client islands** (`components/interactions/*`, `ContactForm`,
-  `Hero`); section/layout components stay Server Components. **Motion** is the main client
-  cost — a candidate for future code-splitting.
+  `Hero`); section/layout components stay Server Components. **Motion** and **Matter.js**
+  (the hero physics engine, desktop-pointer + motion only) are the main client costs —
+  candidates for future code-splitting.
 - Every animation degrades under `prefers-reduced-motion`; signature toys (hero toss,
   drag/snap blocks, confetti) are **desktop-pointer-only**, with static fallbacks elsewhere.
 - WCAG AA contrast verified for body/secondary text; the carousel has a live slide
@@ -80,7 +83,9 @@ reference/    # Original mockup (source of truth for design)
 3. Add the env vars from `.env.example` (Mailgun + Turnstile) under **Project → Settings →
    Environment Variables**.
 4. Deploy. Verify the build is green and that `/`, `/sitemap.xml`, `/robots.txt`, and
-   `/opengraph-image` respond.
+   `/og.png` (the static Open Graph card) respond.
+   Enable **Web Analytics** and **Speed Insights** under **Project → Analytics** — the code
+   is wired (`app/layout.tsx`) but only collects on Vercel with those toggles on.
 5. Submit the contact form in production and confirm the email arrives (check spam on the
    first send).
 6. Point `cometcastle.ca` at Vercel (**Settings → Domains** + update DNS at the registrar).
