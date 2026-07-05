@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Baloo_2, Hanken_Grotesk } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ConfettiBurst } from "@/components/interactions/ConfettiBurst";
 import { HashNavFix } from "@/components/interactions/HashNavFix";
 import { site } from "@/lib/content";
@@ -140,6 +142,10 @@ export default function RootLayout({
 
         {/* Makes re-clicking a same-hash nav link scroll again. Renders nothing. */}
         <HashNavFix />
+
+        {/* Vercel Web Analytics + Speed Insights (production, on Vercel). */}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
