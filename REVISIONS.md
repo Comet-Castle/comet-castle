@@ -147,14 +147,12 @@ An iterative polish pass, worked through one item at a time. Check off as we go.
       the event, so the fix does not bail on `e.defaultPrevented`.
 
 ## 20. OG image not rendering — serve a flat PNG
-- [ ] The Open Graph / Twitter card image is **not rendering** (the dynamic
-      `app/opengraph-image.tsx` / `twitter-image.tsx` Satori route — added in #17 —
-      isn't producing a usable image in practice). Plan: **pre-render the card to a
-      flat PNG once and serve that static file instead** of generating it at runtime.
-      Steps: generate the PNG (e.g. capture the intended design, or run the Satori
-      output a single time and save it), drop it in `public/` (e.g.
-      `public/og.png`, 1200×630), and point the metadata at it —
-      `openGraph.images` / `twitter.images` in `app/layout.tsx` — then remove or
-      neutralize the dynamic `opengraph-image.tsx` / `twitter-image.tsx` routes so
-      they don't override the static file. Verify with a card debugger / by
-      fetching the served image URL.
+- [x] Done — the dynamic `next/og` route rendered correctly in dev but wasn't
+      producing a usable card in practice (Node-runtime OG generation is flaky for
+      social scrapers / serverless cold starts). Fix: **pre-rendered the exact same
+      design to a flat PNG** by fetching the working dev route once and saving it to
+      `public/og.png` (1200×630), then pointed `openGraph.images` / `twitter.images`
+      in `app/layout.tsx` at it and **removed** `app/opengraph-image.tsx` /
+      `app/twitter-image.tsx` so nothing overrides the static file. Verified: `/og.png`
+      serves 200 image/png, and the built HTML emits
+      `og:image` = `https://cometcastle.ca/og.png` (+ width/height/alt, twitter too).

@@ -31,8 +31,17 @@ const hanken = Hanken_Grotesk({
 const DESCRIPTION =
   "Comet Castle is a boutique web studio. We design, build, and run unique, eye-catching sites on modern platforms.";
 
-/** Site-wide metadata. The OG/Twitter images come from the file conventions
- *  (opengraph-image.tsx / twitter-image.tsx) and are wired automatically. */
+/** Shared card art. Served as a pre-rendered flat PNG from /public (see #20):
+ *  the dynamic next/og route rendered correctly in dev but didn't produce a
+ *  usable image in practice for social scrapers, so we ship a static file. */
+const OG_IMAGE = {
+  url: "/og.png",
+  width: 1200,
+  height: 630,
+  alt: "Comet Castle — Boutique web studio.",
+};
+
+/** Site-wide metadata. */
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
@@ -58,11 +67,13 @@ export const metadata: Metadata = {
     siteName: site.name,
     locale: "en_CA",
     type: "website",
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "Comet Castle — Boutique web studio.",
     description: DESCRIPTION,
+    images: [OG_IMAGE],
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
   alternates: { canonical: "/" },
