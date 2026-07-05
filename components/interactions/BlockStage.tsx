@@ -191,6 +191,10 @@ export function BlockStage() {
   return (
     <div
       ref={stageRef}
+      // The dashed play-area outline is a hero-word collider: tossed words can
+      // land on / bounce off it. `useTossPhysics` mirrors any
+      // `[data-toss-collider]` element as a static body (see the hook).
+      data-toss-collider
       className="relative mx-auto h-[470px] max-w-[944px] rounded-[30px] border-2 border-dashed border-white/15"
       style={{ touchAction: "none" }}
     >

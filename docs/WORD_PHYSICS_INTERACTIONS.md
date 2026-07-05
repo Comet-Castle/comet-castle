@@ -1,7 +1,59 @@
 # Issue 14 — Word physics interactions
 
-Status: **deferred / investigation needed**  
-Last experiment: `feature/preview-toss-collider` — deleted as a dead end.
+Status: **shipped** (branch `feat/word-physics-matter`)  
+Previous experiment: `feature/preview-toss-collider` — deleted as a dead end.
+
+## Outcome (revision 14)
+
+Implemented the Matter.js recommendation below. `lib/hooks/useTossPhysics.ts` was
+rewritten to drive a `matter-js` engine: one chamfered-rectangle dynamic body per
+`[data-toss-word]`, static viewport walls, and static bodies mirroring any element
+marked `data-toss-collider` (refreshed from `getBoundingClientRect()` each tick so
+scroll stays aligned). The DOM words are the visual layer only — each tick reads the
+body position/angle and writes `translate(...) rotate(...)`. The public API
+(`{ loose, rebuild }`) is unchanged, so `Hero.tsx` was untouched.
+
+- **Collider markers:** `data-toss-collider` currently marks the Work `BrowserFrame`
+  (`components/ui/BrowserFrame.tsx`), the "How we build" drag-and-snap stage outline
+  (`BlockStage.tsx`), and — in Contact — the white form card and the dark "Prefer email?"
+  box (`Contact.tsx`). **To add more colliders, put `data-toss-collider` on any element** —
+  the hook discovers late-mounted ones via a periodic re-scan (needed because the carousel
+  is `ssr:false`) and prunes ones whose element leaves the DOM.
+- **Word stacking:** the hero words are `position: relative` with a base `z-index` so a
+  tossed/loose word paints ABOVE sibling copy (e.g. the hero lede) instead of sliding behind
+  it in DOM order; loose words go higher still, and idle words return to the base.
+- **Page-coordinate space:** the whole simulation runs in document coords (viewport +
+  scroll offset). Word "homes", viewport walls (repositioned every tick), and colliders
+  all live there, so words follow the page as it scrolls — grabbing a word while scrolled
+  keeps it under the cursor, and a tossed word settles at the bottom of the *current view*.
+- **Visual-ink fit:** a canvas pixel-scan of the rendered glyphs showed the ink sits in
+  the band ~[0.05, 0.80] of the element box (Baloo 2's line box adds slack above the caps
+  and a big empty gap below the baseline). The body is sized/centered to that band so a
+  resting word sits on its letters, not ~40px too low / half-clipped at the floor.
+- **Settled-box measurement:** home positions are read with the `cc-drop-in` entrance
+  animation suppressed (it starts at `translateY(-46px)`); reading mid-animation baked
+  that offset into the home and left words permanently low.
+- **Grab pins & swings from the grab point:** grabbing anchors the exact grabbed point on the
+  body to the cursor with a stiff Matter `Constraint`, leaving the body dynamic so the rest of
+  the word hangs/swings under gravity around that pin (grab an edge → it pivots there). The
+  word keeps its current rotation on grab (no snap upright), and the pin holds the grab point
+  even as it rotates. Release drops the pin and blends the swing momentum with the throw.
+- **Collider fit is drift-proof + ghost-pruned:** the collider body is only *repositioned*
+  per tick (exact), *resized* only on a real dimension change, and skips degenerate 0×0 rects.
+  Critically, colliders whose element has left the DOM are removed each scan — the carousel is
+  `ssr:false`, so its BrowserFrame is swapped on hydration, and the old (detached) frame's body
+  used to linger frozen at a stale position, leaving words resting on an invisible ghost ~half
+  a word above the real frame. Pruning it fixes the "sits too high on the preview" gap.
+- **Anti-tunnelling:** the engine runs at a fixed sub-timestep with a hard per-step speed cap,
+  so a hard throw can't cross a viewport wall in one step and fly off the page — fast words
+  bounce off the edges as intended.
+- **Rebuild:** returning words are made static and kinematically lerped home (a dynamic
+  spring stalled mid-air fighting gravity); angle unwraps to the shortest path.
+- **Verified** end-to-end via headless Chromium: edge bounce, frame collision without
+  jitter, rotation/DOM alignment, exact return-home, scrolled grab/toss, and floor-rest
+  ink alignment. Reduced-motion/touch paths are untouched (hook no-ops when `enabled` is false).
+
+The original investigation notes are kept below for context.
 
 ## Goal
 

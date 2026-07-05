@@ -35,7 +35,11 @@ export function Contact() {
               {contact.lede}
             </p>
 
-            <div className="mt-8 max-w-[430px] rotate-[-1.5deg] rounded-[22px] bg-navy p-5 text-left shadow-[0_10px_0_var(--color-navy-shadow)] md:p-6">
+            <div
+              // Hero-word collider (see useTossPhysics): the dark "Prefer email?" card.
+              data-toss-collider
+              className="mt-8 max-w-[430px] rotate-[-1.5deg] rounded-[22px] bg-navy p-5 text-left shadow-[0_10px_0_var(--color-navy-shadow)] md:p-6"
+            >
               <div className="flex flex-wrap items-center gap-3">
                 <span className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-cream/80">
                   {contact.emailCard.eyebrow}
@@ -64,7 +68,11 @@ export function Contact() {
 
         {/* Right: the form card (interactive client component inside). */}
         <ScrollReveal delay={0.1} className="order-1 lg:order-2">
-          <div className="relative rounded-[28px] bg-white p-6 pt-8 shadow-[0_16px_0_#e6e1d6,0_34px_52px_-24px_rgba(0,0,0,0.24)] md:p-8 md:pt-10">
+          <div
+            // Hero-word collider (see useTossPhysics): the white form card outline.
+            data-toss-collider
+            className="relative rounded-[28px] bg-white p-6 pt-8 shadow-[0_16px_0_#e6e1d6,0_34px_52px_-24px_rgba(0,0,0,0.24)] md:p-8 md:pt-10"
+          >
             <span className="absolute -bottom-5 -right-3 inline-block rotate-[-3deg] rounded-[11px] bg-yellow px-4 py-2 font-body text-[13px] font-bold text-navy shadow-[0_4px_0_var(--color-yellow-shadow)] md:-right-4">
               ⚡ {contact.badge}
             </span>

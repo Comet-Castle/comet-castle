@@ -55,6 +55,11 @@ export function BrowserFrame({
 
   return (
     <div
+      // Marks the whole browser card as a hero-word collider (revision 14):
+      // tossed hero words land on / tip off this surface. `useTossPhysics`
+      // discovers any `[data-toss-collider]` element and mirrors it as a static
+      // physics body. Purely additive — no effect when the toss toys are off.
+      data-toss-collider
       className={`rounded-[24px] bg-white p-3 shadow-[0_12px_0_#e6e1d6,0_30px_50px_-22px_rgba(0,0,0,0.28)] ${className}`}
     >
       <div className="flex items-center gap-2 px-2 pb-3">
