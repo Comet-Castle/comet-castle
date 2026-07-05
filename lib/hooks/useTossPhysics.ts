@@ -2,14 +2,41 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
-import { Bodies, Body, Composite, Constraint, Engine, Vector } from "matter-js";
-import type { Body as MatterBody, Constraint as MatterConstraint } from "matter-js";
+import { Bodies, Body, Composite, Constraint, Engine, Events, Vector } from "matter-js";
+import type { Body as MatterBody, Constraint as MatterConstraint, IEventCollision } from "matter-js";
+import { GAME } from "@/lib/constants";
 
 export interface UseTossPhysicsResult {
   /** True once any word has left its idle position (drives the "Rebuild" button). */
   loose: boolean;
   /** Spring all words back to their origin. */
   rebuild: () => void;
+  /** Game-mode score (word↔collider bonks). 0 when game mode is off. */
+  score: number;
+  /** Monotonic count of scoring events — bumps once per point even when several
+   *  land in one frame, so the HUD can spawn one floating "+1" per hit. */
+  scoreHits: number;
+  /** Set world gravity (Matter units). Negative floats words up. Default GRAVITY_Y. */
+  setGravity: (y: number) => void;
+  /** Set the bounciness (restitution, ~0–0.95) of the word bodies live. */
+  setBouncy: (r: number) => void;
+  /** Drop a bomb: a physics body that falls to the bottom, rests, then detonates
+   *  (blows the words radially away from where it landed). No-op if one is live. */
+  dropBomb: () => void;
+  /** Live bomb state for the DOM to mirror (null when no bomb). Read each frame. */
+  bomb: BombState | null;
+  /** Release every idle word as loose at once (instant chaos, no throw). */
+  dropAll: () => void;
+}
+
+/** Live bomb render state (viewport/client coords), mirrored to the SVG prop. */
+export interface BombState {
+  /** Client x/y of the bomb center + its angle (deg). */
+  x: number;
+  y: number;
+  angle: number;
+  /** "falling" while it descends/rests; "boom" for the brief detonation flash. */
+  phase: "falling" | "boom";
 }
 
 /** Physics mode for a tossable word (mirrors the old custom hook's states). */
@@ -53,6 +80,8 @@ interface Collider {
   /** Last-applied size, to skip rescaling when the element hasn't resized. */
   curW: number;
   curH: number;
+  /** performance.now() of the last game-mode grow-pop (debounces jitter). */
+  lastPopAt: number;
 }
 
 // Simulation tuning. Gravity/restitution mirror the mockup's toss feel; the rest
@@ -64,6 +93,23 @@ const FRICTION_AIR = 0.012;
 const WALL_PAD = 8; // viewport edge inset (px), mirrors old FLOOR_PAD
 const WALL_THICK = 200; // static wall thickness (kept off-screen)
 const CHAMFER = 8; // rounded body corners → words tip/slide instead of snagging
+/** Bomb blast: base impulse (Matter velocity units) at the center, and the
+ *  distance (px) over which it falls off to ~nothing. Closer words fly harder. */
+const BLAST_IMPULSE = 55;
+const BLAST_RADIUS = 620;
+/** Bomb prop (physics body): collision radius (px), the fuse it waits at rest
+ *  before detonating (ms), the speed under which it counts as "at rest", and how
+ *  long the flash lingers before the body/state clears (ms). */
+const BOMB_RADIUS = 30;
+const BOMB_FUSE_MS = 900;
+const BOMB_REST_SPEED = 0.25;
+const BOMB_FLASH_MS = 520;
+/** Collision categories (bitmask). The bomb only collides with static bodies
+ *  (walls + colliders), so it falls PAST the resting words to the floor rather
+ *  than landing on the headline. Words collide with everything by default. */
+const CAT_STATIC = 0x0001;
+const CAT_WORD = 0x0002;
+const CAT_BOMB = 0x0004;
 /** Fixed physics sub-step (ms) and the cap on sub-steps per frame. A constant
  *  step keeps Matter's velocity stable (no dt-scaling blow-ups) so fast throws
  *  can't tunnel through the walls; the cap prevents a spiral after a long stall. */
@@ -111,6 +157,7 @@ const SCROLL_KICK = 0.05;
 export function useTossPhysics(
   containerRef: RefObject<HTMLElement | null>,
   enabled: boolean,
+  gameMode = false,
 ): UseTossPhysicsResult {
   const [loose, setLoose] = useState(false);
   /** Synchronous mirror of `loose` so the loop can read it without state. */
@@ -121,6 +168,57 @@ export function useTossPhysics(
     rebuildRequested.current = true;
   }, []);
 
+  // Live tuning (gravity slider + bounciness slider). The setters write a desired
+  // value into a ref; the running effect reads/applies it (engine gravity each
+  // tick, restitution on the word bodies) and also applies it to bodies created
+  // later. Values persist across effect re-runs so a slider setting isn't lost.
+  const gravityRef = useRef(GRAVITY_Y);
+  const bouncyRef = useRef(RESTITUTION);
+  /** Set by the effect so the setters can touch the live engine immediately. */
+  const applyGravityRef = useRef<((y: number) => void) | null>(null);
+  const applyBouncyRef = useRef<((r: number) => void) | null>(null);
+
+  const setGravity = useCallback((y: number) => {
+    gravityRef.current = y;
+    applyGravityRef.current?.(y);
+  }, []);
+  const setBouncy = useCallback((r: number) => {
+    bouncyRef.current = r;
+    applyBouncyRef.current?.(r);
+  }, []);
+
+  // Imperative actions wired to the running effect (null when not mounted).
+  const dropBombRef = useRef<(() => void) | null>(null);
+  const dropAllRef = useRef<(() => void) | null>(null);
+  const dropBomb = useCallback(() => {
+    dropBombRef.current?.();
+  }, []);
+  const dropAll = useCallback(() => {
+    dropAllRef.current?.();
+  }, []);
+  // Live bomb render state (mirrored from the physics body each tick).
+  const [bomb, setBomb] = useState<BombState | null>(null);
+
+  // Game-mode score. Counted synchronously in the collision handler (refs), then
+  // pushed to React state on change so the HUD re-renders without per-hit churn.
+  const [score, setScore] = useState(0);
+  const [scoreHits, setScoreHits] = useState(0);
+  const scoreRef = useRef(0);
+  const hitsRef = useRef(0);
+  /** Synchronous mirror of the `gameMode` prop for the collision handler. */
+  const gameModeRef = useRef(gameMode);
+
+  // Toggling game mode (on OR off) syncs the handler's flag and resets the
+  // score — it never persists across toggles.
+  useEffect(() => {
+    gameModeRef.current = gameMode;
+    scoreRef.current = 0;
+    hitsRef.current = 0;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setScore(0);
+    setScoreHits(0);
+  }, [gameMode]);
+
   useEffect(() => {
     if (!enabled) return;
     const sec = containerRef.current;
@@ -130,7 +228,8 @@ export function useTossPhysics(
 
     // --- Engine -------------------------------------------------------------
     const engine = Engine.create();
-    engine.gravity.y = GRAVITY_Y;
+    // Start from the current slider values (persist across effect re-runs).
+    engine.gravity.y = gravityRef.current;
     // Never sleep bodies: the viewport floor moves as the user scrolls, and a
     // settled word must keep tracking the (descending) floor rather than freeze
     // mid-page. Sleeping would leave rested words stuck at an old position.
@@ -143,6 +242,17 @@ export function useTossPhysics(
       if (any !== looseRef.current) {
         looseRef.current = any;
         setLoose(any);
+      }
+    };
+
+    /** Push score/hit counters to React state only when they change (the
+     *  collision handler mutates the refs synchronously; this runs per frame). */
+    let lastHits = hitsRef.current;
+    const syncScore = () => {
+      if (hitsRef.current !== lastHits) {
+        lastHits = hitsRef.current;
+        setScore(scoreRef.current);
+        setScoreHits(hitsRef.current);
       }
     };
 
@@ -201,11 +311,14 @@ export function useTossPhysics(
       const cx = r.left + r.width / 2 + scrollX();
       const cy = r.top + r.height / 2 - visualOffset + scrollY();
       const body = Bodies.rectangle(cx, cy, r.width, bodyH, {
+        label: "toss-word", // identifies word bodies in collision events
         chamfer: { radius: CHAMFER },
-        restitution: RESTITUTION,
+        restitution: bouncyRef.current, // live-tuned by the bounciness slider
         friction: FRICTION,
         frictionAir: FRICTION_AIR,
         sleepThreshold: 40,
+        // Words collide with everything EXCEPT the bomb (which passes through).
+        collisionFilter: { category: CAT_WORD, mask: CAT_STATIC | CAT_WORD },
       });
       // Idle words are frozen (static) so layout owns them until first grab.
       Body.setStatic(body, true);
@@ -227,6 +340,16 @@ export function useTossPhysics(
       };
     });
 
+    // Wire the live-tuning setters to this running engine. Gravity is applied to
+    // the engine (and re-asserted each tick in case Matter resets it); bounciness
+    // is applied to every existing word body now and to new ones at creation.
+    applyGravityRef.current = (y: number) => {
+      engine.gravity.y = y;
+    };
+    applyBouncyRef.current = (r: number) => {
+      for (const w of words) w.body.restitution = r;
+    };
+
     // --- Viewport walls (static) -------------------------------------------
     // Four static bodies just outside the padded viewport. Recentered on resize.
     const mkWall = () => {
@@ -235,6 +358,18 @@ export function useTossPhysics(
       return b;
     };
     const walls = { top: mkWall(), bottom: mkWall(), left: mkWall(), right: mkWall() };
+
+    // Natural document height, captured while every word is idle (so the toss
+    // layer isn't inflating it). The bottom wall is clamped to this so a word can
+    // never rest *below* the original page bottom. Without the clamp, a resting
+    // word's transformed box extends the scrollable overflow; each micro-jiggle
+    // nudges it lower, which grows the page, which drops the viewport floor
+    // (walls track scrollY+innerHeight), which lets it drift again — an infinite
+    // page-growth / scroll loop. Recomputed on resize (still with words idle-ish;
+    // if stale it only ever *under*-bounds, which is safe).
+    const docHeight = () => document.documentElement.scrollHeight;
+    let docHeight0 = docHeight();
+
     // Walls bound the *visible viewport*, expressed in page coords, so they
     // follow the scroll (called every tick). Words can never leave what's on
     // screen — they settle at the bottom of the current view, not the document.
@@ -245,6 +380,9 @@ export function useTossPhysics(
       const oy = scrollY();
       const p = WALL_PAD;
       const t = WALL_THICK;
+      // Bottom wall's inner face: the padded viewport floor, but never past the
+      // natural document bottom (kills the infinite-scroll feedback loop).
+      const floorInner = Math.min(oy + h - p, docHeight0 - p);
       // Position + resize each wall so its inner face sits at the padded edge.
       const set = (b: MatterBody, x: number, y: number, bw: number, bh: number) => {
         Body.setPosition(b, { x, y });
@@ -256,7 +394,7 @@ export function useTossPhysics(
         Body.setPosition(b, { x, y });
       };
       set(walls.top, ox + w / 2, oy + p - t / 2, w, t);
-      set(walls.bottom, ox + w / 2, oy + h - p + t / 2, w, t);
+      set(walls.bottom, ox + w / 2, floorInner + t / 2, w, t);
       set(walls.left, ox + p - t / 2, oy + h / 2, t, h);
       set(walls.right, ox + w - p + t / 2, oy + h / 2, t, h);
     };
@@ -268,6 +406,8 @@ export function useTossPhysics(
     // whose position/size we refresh from its rect every tick.
     const colliders: Collider[] = [];
     const knownColliderEls = new Set<HTMLElement>();
+    /** Fast body→collider lookup for the collision handler (grow-pop target). */
+    const colliderByBody = new Map<MatterBody, Collider>();
 
     /** Reposition (and, only when it actually resized, resize) a collider body to
      *  match its element's rect in page coords. Repositioning is exact and cheap;
@@ -302,6 +442,7 @@ export function useTossPhysics(
         if (!c.el.isConnected) {
           Composite.remove(world, c.body);
           knownColliderEls.delete(c.el);
+          colliderByBody.delete(c.body);
           colliders.splice(i, 1);
         }
       }
@@ -316,15 +457,67 @@ export function useTossPhysics(
           r.top + r.height / 2 + scrollY(),
           r.width,
           r.height,
-          { isStatic: true, chamfer: { radius: 16 }, restitution: RESTITUTION },
+          { label: "toss-collider", isStatic: true, chamfer: { radius: 16 }, restitution: RESTITUTION },
         );
         Composite.add(world, body);
-        colliders.push({ el, body, baseW: r.width, baseH: r.height, curW: r.width, curH: r.height });
+        const collider: Collider = { el, body, baseW: r.width, baseH: r.height, curW: r.width, curH: r.height, lastPopAt: 0 };
+        colliders.push(collider);
+        colliderByBody.set(body, collider);
       });
     };
     scanColliders();
     // Re-scan periodically for late-mounted / swapped colliders (carousel hydration).
     const colliderScan = window.setInterval(scanColliders, 500);
+
+    // --- Game mode: score word↔collider bonks -------------------------------
+    // One point per bonk with a re-arm on separation: a (word, collider) pair
+    // scores when it first touches, then can't score again until it separates
+    // (`collisionEnd` drops it from `touching`). Gentle rest-settling contacts
+    // are filtered by an impact-speed threshold. The struck collider element
+    // plays a tiny elastic grow-pop to acknowledge the hit.
+    const touching = new Set<string>(); // Matter pair ids currently in contact
+
+    /** Play the ~1–2% elastic scale bump on a struck collider (debounced). It's
+     *  composited onto any existing CSS transform (e.g. the email card's rotate)
+     *  so the grow-pop doesn't clobber it. */
+    const growPop = (c: Collider) => {
+      const now = performance.now();
+      if (now - c.lastPopAt < GAME.hitPopCooldownMs) return;
+      c.lastPopAt = now;
+      c.el.animate(
+        [{ transform: "scale(1)" }, { transform: `scale(${GAME.hitPopScale})` }, { transform: "scale(1)" }],
+        { duration: GAME.hitPopMs, easing: "cubic-bezier(.2,1.6,.4,1)", composite: "add" },
+      );
+    };
+
+    /** Resolve a colliding pair into its (word, collider) roles, or null. */
+    const wordColliderPair = (a: MatterBody, b: MatterBody) => {
+      if (a.label === "toss-word" && b.label === "toss-collider") return { collider: b };
+      if (b.label === "toss-word" && a.label === "toss-collider") return { collider: a };
+      return null;
+    };
+
+    const onCollisionStart = (e: IEventCollision<Engine>) => {
+      if (!gameModeRef.current) return;
+      for (const pair of e.pairs) {
+        const roles = wordColliderPair(pair.bodyA, pair.bodyB);
+        if (!roles) continue;
+        touching.add(pair.id);
+        // Filter out gentle rest-settling: require a real impact speed.
+        const speed = Math.max(pair.bodyA.speed, pair.bodyB.speed);
+        if (speed < GAME.hitSpeed) continue;
+        const c = colliderByBody.get(roles.collider);
+        if (!c) continue;
+        scoreRef.current += 1;
+        hitsRef.current += 1;
+        growPop(c);
+      }
+    };
+    const onCollisionEnd = (e: IEventCollision<Engine>) => {
+      for (const pair of e.pairs) touching.delete(pair.id);
+    };
+    Events.on(engine, "collisionStart", onCollisionStart);
+    Events.on(engine, "collisionEnd", onCollisionEnd);
 
     // --- Pointer drag -------------------------------------------------------
     // Grabbing pins the exact grabbed point on the body to the cursor with a
@@ -440,6 +633,178 @@ export function useTossPhysics(
       });
     });
 
+    // --- Imperative actions (bomb, drop-all) --------------------------------
+    /** Ensure a word is a live dynamic body (used before applying an impulse). */
+    const makeLoose = (w: TossWord) => {
+      if (w.drag) return; // being dragged — leave the pin alone
+      Body.setStatic(w.body, false);
+      w.mode = "loose";
+    };
+
+    // Bomb: a real physics body that falls, collides with walls/colliders AND the
+    // words (a full peer), can be grabbed + thrown like a word, and — once at rest
+    // and not held — detonates after a fuse, blasting the words radially away.
+    interface Bomb {
+      body: MatterBody;
+      /** ms of continuous "at rest" needed before it detonates (the fuse). */
+      restMs: number;
+      /** performance.now() when the current at-rest streak began (0 = moving/held). */
+      restedAt: number;
+      detonated: boolean;
+      /** Drag constraint while grabbed (null = not held); pointer id + samples. */
+      drag: MatterConstraint | null;
+      pointerId: number | null;
+      hist: Array<{ x: number; y: number; t: number }>;
+    }
+    let activeBomb: Bomb | null = null;
+
+    /** Blow every word radially away from a page point (linear distance falloff). */
+    const blastFrom = (bx: number, by: number) => {
+      for (const w of words) {
+        makeLoose(w);
+        const b = w.body;
+        let dx = b.position.x - bx;
+        let dy = b.position.y - by;
+        const dist = Math.hypot(dx, dy) || 1;
+        dx /= dist;
+        dy /= dist;
+        const falloff = Math.max(0.15, 1 - dist / BLAST_RADIUS);
+        const power = BLAST_IMPULSE * falloff;
+        Body.setVelocity(b, { x: b.velocity.x + dx * power, y: b.velocity.y + dy * power });
+        Body.setAngularVelocity(b, b.angularVelocity + (Math.random() * 0.3 - 0.15));
+      }
+      syncLooseUI();
+    };
+
+    dropBombRef.current = () => {
+      if (activeBomb) return; // one at a time
+      // Spawn at top-center of the current viewport, in page coords.
+      const px = scrollX() + window.innerWidth / 2 + (Math.random() * 60 - 30);
+      const py = scrollY() + 40;
+      const body = Bodies.circle(px, py, BOMB_RADIUS, {
+        label: "toss-bomb",
+        restitution: 0.28,
+        friction: 0.05,
+        frictionAir: 0.0015,
+        density: 0.02,
+        // Collides with everything (walls, colliders, and the words) — a full peer.
+        collisionFilter: { category: CAT_BOMB, mask: CAT_STATIC | CAT_WORD | CAT_BOMB },
+      });
+      Composite.add(world, body);
+      activeBomb = { body, restMs: BOMB_FUSE_MS, restedAt: 0, detonated: false, drag: null, pointerId: null, hist: [] };
+    };
+
+    /** Advance the bomb each tick: detect rest, run the fuse, then detonate. The
+     *  fuse is paused while the bomb is held (dragged). */
+    const updateBomb = (now: number) => {
+      const bomb = activeBomb;
+      if (!bomb || bomb.detonated) return;
+      const b = bomb.body;
+      const speed = Math.hypot(b.velocity.x, b.velocity.y);
+      if (bomb.drag) {
+        bomb.restedAt = 0; // held → fuse paused
+      } else if (speed < BOMB_REST_SPEED) {
+        if (!bomb.restedAt) bomb.restedAt = now;
+        if (now - bomb.restedAt >= bomb.restMs) {
+          // Detonate from the bomb's page position.
+          bomb.detonated = true;
+          blastFrom(b.position.x, b.position.y);
+          // Report the boom (client coords) then remove the body shortly after.
+          setBomb({
+            x: b.position.x - scrollX(),
+            y: b.position.y - scrollY(),
+            angle: 0,
+            phase: "boom",
+          });
+          Composite.remove(world, b);
+          const done = window.setTimeout(() => {
+            activeBomb = null;
+            setBomb(null);
+          }, BOMB_FLASH_MS);
+          cleanups.push(() => window.clearTimeout(done));
+        }
+      } else {
+        bomb.restedAt = 0; // still moving — reset the fuse
+      }
+    };
+
+    // Bomb dragging: the bomb has no DOM element of its own, so we hit-test
+    // document-level pointer events against its screen position (it's a circle,
+    // so hit-test = distance to center). Grabbing pins it to the cursor with a
+    // constraint (like a word); releasing throws it from recent pointer motion.
+    const onBombDown = (e: PointerEvent) => {
+      const bomb = activeBomb;
+      if (!bomb || bomb.detonated || bomb.drag) return;
+      const cx = bomb.body.position.x - scrollX();
+      const cy = bomb.body.position.y - scrollY();
+      if (Math.hypot(e.clientX - cx, e.clientY - cy) > BOMB_RADIUS + 8) return; // missed
+      const g = { x: e.clientX + scrollX(), y: e.clientY + scrollY() };
+      const local = Vector.rotate(
+        { x: g.x - bomb.body.position.x, y: g.y - bomb.body.position.y },
+        -bomb.body.angle,
+      );
+      bomb.pointerId = e.pointerId;
+      bomb.hist = [{ x: e.clientX, y: e.clientY, t: performance.now() }];
+      bomb.drag = Constraint.create({
+        pointA: g,
+        bodyB: bomb.body,
+        pointB: local,
+        stiffness: 0.9,
+        damping: 0.35,
+        length: 0,
+      });
+      Composite.add(world, bomb.drag);
+      Body.setVelocity(bomb.body, { x: 0, y: 0 });
+      e.preventDefault();
+    };
+    const onBombMove = (e: PointerEvent) => {
+      const bomb = activeBomb;
+      if (!bomb || bomb.pointerId !== e.pointerId || !bomb.drag) return;
+      bomb.drag.pointA = { x: e.clientX + scrollX(), y: e.clientY + scrollY() };
+      bomb.hist.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+      if (bomb.hist.length > 6) bomb.hist.shift();
+    };
+    const onBombUp = (e: PointerEvent) => {
+      const bomb = activeBomb;
+      if (!bomb || bomb.pointerId !== e.pointerId) return;
+      bomb.pointerId = null;
+      if (bomb.drag) {
+        Composite.remove(world, bomb.drag);
+        bomb.drag = null;
+      }
+      // Throw from recent pointer motion (same estimate as words).
+      const h = bomb.hist;
+      if (h.length > 1) {
+        const a = h[0];
+        const b = h[h.length - 1];
+        const dt = Math.max(16, b.t - a.t);
+        let vx = ((b.x - a.x) / dt) * 1000 * THROW_VEL_SCALE;
+        let vy = ((b.y - a.y) / dt) * 1000 * THROW_VEL_SCALE;
+        vx = Math.max(-THROW_VEL_MAX, Math.min(THROW_VEL_MAX, vx));
+        vy = Math.max(-THROW_VEL_MAX, Math.min(THROW_VEL_MAX, vy));
+        Body.setVelocity(bomb.body, { x: vx, y: vy });
+      }
+    };
+    document.addEventListener("pointerdown", onBombDown);
+    document.addEventListener("pointermove", onBombMove);
+    document.addEventListener("pointerup", onBombUp);
+    cleanups.push(() => {
+      document.removeEventListener("pointerdown", onBombDown);
+      document.removeEventListener("pointermove", onBombMove);
+      document.removeEventListener("pointerup", onBombUp);
+    });
+
+    // Drop-all: release every idle word at once with a tiny random nudge so they
+    // don't all fall in a dead-straight line.
+    dropAllRef.current = () => {
+      for (const w of words) {
+        if (w.mode !== "idle") continue;
+        makeLoose(w);
+        Body.setVelocity(w.body, { x: Math.random() * 4 - 2, y: 0 });
+      }
+      syncLooseUI();
+    };
+
     // --- Scroll coupling ----------------------------------------------------
     // Page scroll kicks loose words (keeps the old "scroll stirs them" feel).
     // Colliders are re-fit each tick, so their bodies follow the scroll anyway.
@@ -460,6 +825,10 @@ export function useTossPhysics(
     window.addEventListener("scroll", onScroll, { passive: true });
 
     const onResize = () => {
+      // Refresh the document-height baseline only when nothing is loose (so the
+      // toss layer isn't inflating the measurement). If words are out, keep the
+      // old baseline — it only ever under-bounds the floor, which is safe.
+      if (!looseRef.current) docHeight0 = docHeight();
       layoutWalls();
       // Re-home each idle word to its new layout position (page coords).
       for (const w of words) {
@@ -493,6 +862,15 @@ export function useTossPhysics(
             Body.setAngularVelocity(w.body, 0);
           }
         }
+      }
+
+      // Keep the document-height baseline current while nothing is loose, so
+      // late-loading content (e.g. the ssr:false carousel) extends the floor
+      // bound. Grow-only + idle-gated so a loose word's own inflation is never
+      // baked in. `looseRef` is synced by syncLooseUI() at the end of each tick.
+      if (!looseRef.current) {
+        const h = docHeight();
+        if (h > docHeight0) docHeight0 = h;
       }
 
       // Walls + colliders live in page coords but track viewport-relative /
@@ -559,6 +937,25 @@ export function useTossPhysics(
       }
       if (steps === MAX_SUBSTEPS) stepAccum = 0; // drop backlog after a big stall
 
+      // Hard floor safety net: no word may end up BELOW the floor line, no matter
+      // how it got there (dragged past it, tunnelled, spawned low, etc.). The
+      // static floor wall only stops bodies that approach from above; a body that
+      // is already beneath it would fall forever and inflate the page infinitely.
+      // Clamp any such body back to the floor and kill its downward velocity.
+      {
+        const floorLine = Math.min(scrollY() + window.innerHeight - WALL_PAD, docHeight0 - WALL_PAD);
+        for (const w of words) {
+          if (w.mode === "idle" || w.mode === "return" || w.drag) continue;
+          const b = w.body;
+          const halfH = (b.bounds.max.y - b.bounds.min.y) / 2;
+          const maxCenterY = floorLine - halfH;
+          if (b.position.y > maxCenterY) {
+            Body.setPosition(b, { x: b.position.x, y: maxCenterY });
+            if (b.velocity.y > 0) Body.setVelocity(b, { x: b.velocity.x, y: 0 });
+          }
+        }
+      }
+
       // Mirror physics → DOM. The span's transform origin is its own layout
       // box center; the body center sits `visualOffset` above that, so add it
       // back when converting body position → translate.
@@ -574,7 +971,22 @@ export function useTossPhysics(
           (w.mode === "drag" ? " scale(1.05)" : "");
       }
 
+      // Advance the bomb (rest detection → fuse → detonate) and mirror its live
+      // position to the DOM while it's still falling/resting. `updateBomb` clears
+      // the state on detonation, so only mirror when it hasn't detonated yet.
+      updateBomb(now);
+      if (activeBomb && !activeBomb.detonated) {
+        const pos = activeBomb.body.position;
+        setBomb({
+          x: pos.x - scrollX(),
+          y: pos.y - scrollY(),
+          angle: (activeBomb.body.angle * 180) / Math.PI,
+          phase: "falling",
+        });
+      }
+
       syncLooseUI();
+      syncScore();
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -584,6 +996,12 @@ export function useTossPhysics(
       window.clearInterval(colliderScan);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
+      Events.off(engine, "collisionStart", onCollisionStart);
+      Events.off(engine, "collisionEnd", onCollisionEnd);
+      applyGravityRef.current = null;
+      applyBouncyRef.current = null;
+      dropBombRef.current = null;
+      dropAllRef.current = null;
       cleanups.forEach((fn) => fn());
       Composite.clear(world, false);
       Engine.clear(engine);
@@ -601,5 +1019,15 @@ export function useTossPhysics(
     };
   }, [enabled, containerRef]);
 
-  return { loose, rebuild };
+  return {
+    loose,
+    rebuild,
+    score,
+    scoreHits,
+    setGravity,
+    setBouncy,
+    dropBomb,
+    bomb,
+    dropAll,
+  };
 }

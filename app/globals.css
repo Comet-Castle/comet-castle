@@ -273,6 +273,150 @@ body {
   animation: cc-sparkle-spin 0.7s cubic-bezier(0.1, 0.7, 0.2, 1);
 }
 
+/* Physics-controls panel: each circle flies in from off the right edge and
+   settles with an elastic overshoot (right -> left). `--from` is the distance
+   (px) it starts off-screen; staggered per-circle via inline animation-delay. */
+@keyframes cc-slide-in-right {
+  0% {
+    transform: translateX(var(--from, 120px)) scale(0.7);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+}
+.cc-slide-in-right {
+  animation: cc-slide-in-right 0.62s cubic-bezier(0.2, 1.5, 0.35, 1) backwards;
+}
+
+/* Reverse: retract back off the right edge (used when the hero is rebuilt). */
+@keyframes cc-slide-out-right {
+  0% {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(var(--from, 120px)) scale(0.7);
+    opacity: 0;
+  }
+}
+.cc-slide-out-right {
+  animation: cc-slide-out-right 0.34s cubic-bezier(0.5, 0, 0.75, 0.2) forwards;
+}
+
+/* Game-mode score pill: drops in from above the top edge with an elastic
+   overshoot when game mode turns on, retracts upward when it turns off. */
+@keyframes cc-drop-in-top {
+  0% {
+    transform: translateY(-140%) scale(0.8);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+.cc-drop-in-top {
+  animation: cc-drop-in-top 0.5s cubic-bezier(0.2, 1.5, 0.35, 1) backwards;
+}
+@keyframes cc-retract-top {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-140%) scale(0.8);
+    opacity: 0;
+  }
+}
+.cc-retract-top {
+  animation: cc-retract-top 0.3s cubic-bezier(0.5, 0, 0.75, 0.2) forwards;
+}
+
+/* Floating "+1": each scored point fades in just below the counter and drifts
+   upward, then fades out. Independent per point (stacks as a rising column). */
+@keyframes cc-plus-one {
+  0% {
+    transform: translateY(4px) scale(0.85);
+    opacity: 0;
+  }
+  25% {
+    transform: translateY(-4px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-30px) scale(1);
+    opacity: 0;
+  }
+}
+.cc-plus-one {
+  animation: cc-plus-one 0.9s cubic-bezier(0.25, 0.9, 0.35, 1) forwards;
+}
+
+/* Bomb prop: drops from above the detonation point, bounces to a settle, then a
+   quick fuse "shudder" before it detonates (JS swaps to the flash + removes it). */
+@keyframes cc-bomb-drop {
+  0% {
+    transform: translate(-50%, -140%) scale(0.9) rotate(-12deg);
+    opacity: 0;
+  }
+  55% {
+    transform: translate(-50%, -50%) scale(1) rotate(4deg);
+    opacity: 1;
+  }
+  72% {
+    transform: translate(-50%, -62%) scale(1.02) rotate(-3deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+.cc-bomb-drop {
+  animation: cc-bomb-drop 0.62s cubic-bezier(0.3, 1.3, 0.4, 1) both;
+}
+@keyframes cc-bomb-shake {
+  0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+  20% { transform: translate(-53%, -50%) rotate(-4deg); }
+  40% { transform: translate(-47%, -50%) rotate(4deg); }
+  60% { transform: translate(-52%, -50%) rotate(-3deg); }
+  80% { transform: translate(-48%, -50%) rotate(3deg); }
+}
+.cc-bomb-shake {
+  animation: cc-bomb-shake 0.32s ease-in-out;
+}
+
+/* Detonation flash: a ring/burst that scales up and fades out from the point. */
+@keyframes cc-blast {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.4);
+    opacity: 0;
+  }
+}
+.cc-blast {
+  animation: cc-blast 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+
+/* Screen shake on detonation (applied to a wrapper). */
+@keyframes cc-shake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-5px, 3px); }
+  40% { transform: translate(5px, -3px); }
+  60% { transform: translate(-4px, -3px); }
+  80% { transform: translate(4px, 3px); }
+}
+.cc-shake {
+  animation: cc-shake 0.4s ease-in-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -285,7 +429,16 @@ body {
   .cc-drop-in,
   .cc-fade-up,
   .cc-bounce-up,
-  .cc-pop-in {
+  .cc-pop-in,
+  .cc-slide-in-right,
+  .cc-slide-out-right,
+  .cc-drop-in-top,
+  .cc-retract-top,
+  .cc-plus-one,
+  .cc-bomb-drop,
+  .cc-bomb-shake,
+  .cc-blast,
+  .cc-shake {
     animation: none !important;
   }
 }

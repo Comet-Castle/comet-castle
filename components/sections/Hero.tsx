@@ -8,6 +8,10 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Sparkle } from "@/components/ui/Sparkle";
 import { SprinkleField } from "@/components/interactions/SprinkleField";
 import { WaveComet } from "@/components/interactions/WaveComet";
+import { PhysicsControls } from "@/components/interactions/PhysicsControls";
+import { PhysicsSliders } from "@/components/interactions/PhysicsSliders";
+import { ScoreCounter } from "@/components/interactions/ScoreCounter";
+import { BombDrop } from "@/components/interactions/BombDrop";
 import { useFinePointer, useReducedMotion } from "@/lib/hooks/useMediaQuery";
 import { useTossPhysics } from "@/lib/hooks/useTossPhysics";
 
@@ -28,7 +32,21 @@ export function Hero() {
   const fine = useFinePointer();
   const reduced = useReducedMotion();
   const enabled = fine && !reduced;
-  const { loose, rebuild } = useTossPhysics(h1Ref, enabled);
+
+  // Physics-playground panel state. Game mode is non-persistent (the hook resets
+  // the score whenever it flips); `showDials` toggles the gravity/bounce sliders.
+  const [gameMode, setGameMode] = useState(false);
+  const [showDials, setShowDials] = useState(false);
+  const {
+    loose,
+    rebuild,
+    score,
+    scoreHits,
+    setGravity,
+    setBouncy,
+    dropBomb,
+    bomb,
+  } = useTossPhysics(h1Ref, enabled, gameMode);
 
   // One-time mount flag so SSR + no-JS render everything plain and visible;
   // the entrance sequence only plays once the client has hydrated.
@@ -166,6 +184,44 @@ export function Hero() {
       {/* Wavy cream→sand divider at the hero's bottom (sand wedge below the
           seam; cream + sprinkles show through above). Sits above the sprinkles. */}
       <WaveComet />
+
+      {/* Right-edge control panel — pops out (elastic, right→left) once physics
+          mode is active, retracts off screen on rebuild. Bomb, dials toggle, and
+          game-mode toggle. Desktop-pointer + motion only. */}
+      <PhysicsControls
+        active={loose || gameMode || showDials}
+        enabled={enabled}
+        animate={!reduced}
+        gameActive={gameMode}
+        onToggleGame={() => setGameMode((v) => !v)}
+        onBomb={dropBomb}
+        dialsActive={showDials}
+        onToggleDials={() => setShowDials((v) => !v)}
+      />
+
+      {/* Game-mode HUD — top-center score pill + floating "+1"s. Shows while game
+          mode is on; resets each time it's toggled. */}
+      <ScoreCounter
+        active={gameMode}
+        enabled={enabled}
+        score={score}
+        scoreHits={scoreHits}
+        animate={!reduced}
+      />
+
+      {/* Gravity + bounciness tuning dials — hidden by default, revealed by the
+          panel's dials toggle. Two independent vertical sliders, update live. */}
+      <PhysicsSliders
+        active={showDials}
+        enabled={enabled}
+        animate={!reduced}
+        onGravity={setGravity}
+        onBouncy={setBouncy}
+      />
+
+      {/* Bomb prop — a physics body that falls to the bottom, rests, then
+          detonates; this mirrors its live position + fires the flash/confetti. */}
+      <BombDrop bomb={bomb} enabled={enabled} />
     </section>
   );
 }

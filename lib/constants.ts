@@ -40,6 +40,27 @@ export const TIMING = {
   blockGrid: 8,
 } as const;
 
+/** Physics playground game-mode tuning (see docs/PHYSICS_PLAYGROUND.md). */
+export const GAME = {
+  /** Min relative impact speed (Matter velocity units, px/sub-step) for a
+   *  word↔collider contact to count as a "bonk" — filters out gentle rest
+   *  settling so a word coming to rest doesn't spam points. */
+  hitSpeed: 2.4,
+  /** Collider grow-pop: peak scale bump + duration (ms) on being struck. */
+  hitPopScale: 1.02,
+  hitPopMs: 260,
+  /** Min gap (ms) between grow-pops on the same element (debounce jitter). */
+  hitPopCooldownMs: 90,
+} as const;
+
+/** Physics playground slider ranges + defaults. The defaults MUST match the
+ *  `GRAVITY_Y` / `RESTITUTION` constants in `lib/hooks/useTossPhysics.ts` (the
+ *  engine's initial values) so the sliders start at the true rest state. */
+export const PLAYGROUND = {
+  gravity: { min: -3, max: 4, step: 0.1, default: 1.6 },
+  bounce: { min: 0, max: 0.95, step: 0.01, default: 0.42 },
+} as const;
+
 /** Tailwind-aligned breakpoints (px), for JS where media queries are needed. */
 export const BREAKPOINTS = { sm: 640, md: 768, lg: 1024, xl: 1280 } as const;
 
