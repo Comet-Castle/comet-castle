@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Baloo_2, Hanken_Grotesk } from "next/font/google";
 import { ConfettiBurst } from "@/components/interactions/ConfettiBurst";
+import { HashNavFix } from "@/components/interactions/HashNavFix";
 import { site } from "@/lib/content";
 import "./globals.css";
 
@@ -125,6 +126,9 @@ export default function RootLayout({
 
         {/* Global, desktop-pointer-only click celebration. Renders nothing. */}
         <ConfettiBurst />
+
+        {/* Makes re-clicking a same-hash nav link scroll again. Renders nothing. */}
+        <HashNavFix />
       </body>
     </html>
   );

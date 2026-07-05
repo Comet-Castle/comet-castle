@@ -125,13 +125,23 @@ An iterative polish pass, worked through one item at a time. Check off as we go.
       press so the shadow doesn't overwhelm their small size.
 
 ## 18. Investigate Turnstile warning
-- [ ] Local dev logs a recurring "[Cloudflare Turnstile] Error contacting
-      Turnstile, aborting clearance redemption" warning — confirm whether
-      it's expected without real Turnstile keys configured locally, or
-      whether it also occurs against real keys and needs a fix.
+- [x] Investigated — this is Cloudflare's own client-side console warning from
+      the Turnstile widget script, not something our code emits or can catch.
+      It fires because "clearance redemption" requires the page to be served
+      from an actual Cloudflare zone (orange-clouded DNS/proxy); `cometcastle.ca`
+      currently serves directly from nginx (confirmed via response headers),
+      so the warning is expected — it happens with our real (non-test)
+      Turnstile keys both locally and would in production too, regardless of
+      keys. It does not affect widget rendering or the server-side
+      `siteverify` check (a separate request in `app/api/contact/route.ts`),
+      so the contact form's spam protection is unaffected. No code fix
+      applies; the only way to silence it is routing the whole domain through
+      Cloudflare's proxy, which is out of scope here.
 
 ## 19. Nav anchor re-click doesn't scroll
-- [ ] Clicking a nav link (e.g. "Work") when the URL hash already matches the
-      target section does nothing — the browser doesn't fire a navigation for
-      a same-hash anchor click, so if the user has scrolled away, clicking the
-      link again doesn't bring them back to the section.
+- [x] Done — added a global `HashNavFix` behaviour component (same
+      renders-nothing pattern as `ConfettiBurst`) that listens for clicks on
+      same-page hash links and manually `scrollIntoView`s the target when the
+      hash isn't changing. Next's `<Link>` calls `preventDefault()` on its own
+      anchor-level `onClick` before this document-level bubble listener sees
+      the event, so the fix does not bail on `e.defaultPrevented`.
