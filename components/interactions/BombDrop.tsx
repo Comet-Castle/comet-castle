@@ -32,7 +32,11 @@ export function BombDrop({ bomb, enabled }: BombDropProps) {
     const canvas = document.createElement("canvas");
     canvas.setAttribute("aria-hidden", "true");
     Object.assign(canvas.style, {
-      position: "fixed", left: "0", top: "0", pointerEvents: "none", zIndex: "2147483646",
+      position: "fixed",
+      left: "0",
+      top: "0",
+      pointerEvents: "none",
+      zIndex: "2147483646",
     });
     const size = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -113,16 +117,36 @@ export function BombDrop({ bomb, enabled }: BombDropProps) {
 /** The bomb glyph — a round bomb with a fuse spark, brand-inked. Centered on 0,0. */
 function BombSvg() {
   return (
-    <svg width="64" height="72" viewBox="-32 -36 64 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg
+      width="64"
+      height="72"
+      viewBox="-32 -36 64 72"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
       {/* fuse */}
-      <path d="M12 -14 C 16 -24, 26 -24, 26 -30" stroke="#6a6459" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+      <path
+        d="M12 -14 C 16 -24, 26 -24, 26 -30"
+        stroke="#6a6459"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        fill="none"
+      />
       {/* spark */}
       <circle cx="26" cy="-30" r="8" fill="#FDB913" opacity="0.35" />
       <circle cx="26" cy="-30" r="4.5" fill="#FDB913" />
       {/* body */}
       <circle cx="0" cy="4" r="26" fill="#142A52" stroke="#0c1830" strokeWidth="3" />
       {/* cap */}
-      <rect x="6" y="-20" width="12" height="10" rx="2.5" transform="rotate(32 12 -15)" fill="#0c1830" />
+      <rect
+        x="6"
+        y="-20"
+        width="12"
+        height="10"
+        rx="2.5"
+        transform="rotate(32 12 -15)"
+        fill="#0c1830"
+      />
       {/* highlight */}
       <circle cx="-8" cy="-4" r="7" fill="#fff" opacity="0.16" />
     </svg>

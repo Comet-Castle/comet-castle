@@ -16,10 +16,7 @@ export function SiteHeader() {
   return (
     <header className="absolute inset-x-0 top-0 z-50 bg-transparent">
       <Container className="flex items-center justify-center py-3 md:justify-between md:py-4">
-        <ScrollRevealGroup
-          drop
-          className="contents"
-        >
+        <ScrollRevealGroup drop className="contents">
           <Link
             href="#top"
             aria-label={`${site.name} — home`}
@@ -28,7 +25,10 @@ export function SiteHeader() {
             <BrandLogo className="w-[230px] md:w-[281px]" />
           </Link>
 
-          <nav className="hidden items-center gap-2 md:flex md:gap-3" aria-label="Primary">
+          <nav
+            className="hidden items-center gap-2 md:flex md:gap-3"
+            aria-label="Primary"
+          >
             <Brick color="cream" size="sm" variant="outline" href={nav[0].href}>
               {nav[0].label}
             </Brick>

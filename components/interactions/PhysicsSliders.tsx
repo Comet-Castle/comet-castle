@@ -80,7 +80,13 @@ function VSlider({
  *
  * Desktop-pointer + motion only; decorative controls (kept simple, labelled).
  */
-export function PhysicsSliders({ active, enabled, animate = true, onGravity, onBouncy }: PhysicsSlidersProps) {
+export function PhysicsSliders({
+  active,
+  enabled,
+  animate = true,
+  onGravity,
+  onBouncy,
+}: PhysicsSlidersProps) {
   const [exiting, setExiting] = useState(false);
   const exitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wasActive = useRef(active);
@@ -103,9 +109,12 @@ export function PhysicsSliders({ active, enabled, animate = true, onGravity, onB
     wasActive.current = active;
   }, [active, animate]);
 
-  useEffect(() => () => {
-    if (exitTimer.current) clearTimeout(exitTimer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (exitTimer.current) clearTimeout(exitTimer.current);
+    },
+    [],
+  );
 
   const render = active || exiting;
   if (!enabled || !render) return null;

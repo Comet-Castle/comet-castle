@@ -2,14 +2,23 @@ import type { CSSProperties, ReactNode } from "react";
 import type { BuildBlockColor } from "@/lib/content";
 
 /** Section palette: face colour, readable text, paired hard shadow. */
-const LOOK: Record<
-  BuildBlockColor,
-  { bg: string; text: string; shadow: string }
-> = {
+const LOOK: Record<BuildBlockColor, { bg: string; text: string; shadow: string }> = {
   ink: { bg: "#0f2446", text: "text-white", shadow: "#081733" },
-  cream: { bg: "var(--color-cream)", text: "text-navy", shadow: "var(--color-cream-shadow)" },
-  blue: { bg: "var(--color-blue)", text: "text-white", shadow: "var(--color-blue-shadow)" },
-  yellow: { bg: "var(--color-yellow)", text: "text-navy", shadow: "var(--color-yellow-shadow)" },
+  cream: {
+    bg: "var(--color-cream)",
+    text: "text-navy",
+    shadow: "var(--color-cream-shadow)",
+  },
+  blue: {
+    bg: "var(--color-blue)",
+    text: "text-white",
+    shadow: "var(--color-blue-shadow)",
+  },
+  yellow: {
+    bg: "var(--color-yellow)",
+    text: "text-navy",
+    shadow: "var(--color-yellow-shadow)",
+  },
   red: { bg: "var(--color-red)", text: "text-white", shadow: "var(--color-red-shadow)" },
   navyLight: { bg: "#1d3a6b", text: "text-white", shadow: "#0c1830" },
 };
@@ -62,12 +71,8 @@ export function BuildBlock({
           />
         ))}
       </div>
-      <div className="font-display text-[26px] font-extrabold leading-none">
-        {title}
-      </div>
-      <div className="mt-1.5 font-body text-sm font-semibold opacity-80">
-        {subtitle}
-      </div>
+      <div className="font-display text-[26px] font-extrabold leading-none">{title}</div>
+      <div className="mt-1.5 font-body text-sm font-semibold opacity-80">{subtitle}</div>
       {children}
     </div>
   );

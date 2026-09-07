@@ -37,16 +37,8 @@ export function Hero() {
   // the score whenever it flips); `showDials` toggles the gravity/bounce sliders.
   const [gameMode, setGameMode] = useState(false);
   const [showDials, setShowDials] = useState(false);
-  const {
-    loose,
-    rebuild,
-    score,
-    scoreHits,
-    setGravity,
-    setBouncy,
-    dropBomb,
-    bomb,
-  } = useTossPhysics(h1Ref, enabled, gameMode);
+  const { loose, rebuild, score, scoreHits, setGravity, setBouncy, dropBomb, bomb } =
+    useTossPhysics(h1Ref, enabled, gameMode);
 
   // One-time mount flag so SSR + no-JS render everything plain and visible;
   // the entrance sequence only plays once the client has hydrated.
@@ -157,7 +149,9 @@ export function Hero() {
             variant="outline"
             href={hero.secondaryCta.href}
             className={play ? "cc-pop-in" : ""}
-            style={play ? { animationDelay: `${BUTTONS_START + BUTTON_STAGGER}s` } : undefined}
+            style={
+              play ? { animationDelay: `${BUTTONS_START + BUTTON_STAGGER}s` } : undefined
+            }
           >
             {hero.secondaryCta.label}
           </Brick>

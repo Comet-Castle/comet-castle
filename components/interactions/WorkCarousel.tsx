@@ -186,7 +186,7 @@ export function WorkCarousel() {
   const go = useCallback(
     async (to: number) => {
       if (busyRef.current) return;
-      const next = (((to % n) + n) % n);
+      const next = ((to % n) + n) % n;
       if (next === index) return;
 
       setHasChangedSlide(true);
@@ -232,7 +232,10 @@ export function WorkCarousel() {
 
       // `background-size: cover` scales by whichever axis fills the frame. The
       // pan distance is the scaled screenshot height minus the visible frame.
-      const scale = Math.max(frame.clientWidth / img.naturalWidth, frame.clientHeight / img.naturalHeight);
+      const scale = Math.max(
+        frame.clientWidth / img.naturalWidth,
+        frame.clientHeight / img.naturalHeight,
+      );
       const scaledHeight = img.naturalHeight * scale;
       const panDistance = Math.max(0, scaledHeight - frame.clientHeight);
       const duration = Math.max(
@@ -293,7 +296,12 @@ export function WorkCarousel() {
         Now showing project {index + 1} of {n}: {current.name} ({current.tech})
       </p>
       <div className="relative">
-        <BrowserFrame url={typed} urlHref={`https://${current.url}`} buildIn={buildIn} buildDelay={0}>
+        <BrowserFrame
+          url={typed}
+          urlHref={`https://${current.url}`}
+          buildIn={buildIn}
+          buildDelay={0}
+        >
           <div ref={previewRef} className="relative h-[300px] sm:h-[380px] md:h-[400px]">
             {/* Current slide only; remounting per project restarts the demo pan at the top. */}
             <div
@@ -313,7 +321,10 @@ export function WorkCarousel() {
                   }}
                 />
               ) : (
-                <span aria-hidden="true" className={`font-mono text-[13px] font-semibold ${ACCENT_INK[current.accent]}`}>
+                <span
+                  aria-hidden="true"
+                  className={`font-mono text-[13px] font-semibold ${ACCENT_INK[current.accent]}`}
+                >
                   ◇ {current.name.toLowerCase()}
                 </span>
               )}
@@ -413,11 +424,13 @@ export function WorkCarousel() {
             className={`dot-brick h-2.5 cursor-pointer rounded-full transition-[width,transform,box-shadow] duration-150 ${
               i === index && !reduced ? "cc-pop-in" : ""
             }`}
-            style={{
-              width: i === index ? 26 : 10,
-              background: i === index ? COLORS.blue : "#d4cdbe",
-              "--sh": i === index ? "var(--color-blue-shadow)" : "#b8b0a0",
-            } as CSSProperties}
+            style={
+              {
+                width: i === index ? 26 : 10,
+                background: i === index ? COLORS.blue : "#d4cdbe",
+                "--sh": i === index ? "var(--color-blue-shadow)" : "#b8b0a0",
+              } as CSSProperties
+            }
           />
         ))}
       </div>

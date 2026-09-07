@@ -55,7 +55,14 @@ interface FieldLabelProps {
  *  lives on a wrapper `span` so it doesn't collide with the label's own
  *  perpetual `cc-floaty` bob. The input it labels renders immediately
  *  underneath, unanimated. */
-function FieldLabel({ color, htmlFor, float, popIndex = 0, pop = false, children }: FieldLabelProps) {
+function FieldLabel({
+  color,
+  htmlFor,
+  float,
+  popIndex = 0,
+  pop = false,
+  children,
+}: FieldLabelProps) {
   return (
     <span
       className={`absolute -top-2.5 left-3.5 z-10 ${pop ? "cc-pop-in" : ""}`}
@@ -74,9 +81,7 @@ function FieldLabel({ color, htmlFor, float, popIndex = 0, pop = false, children
 
 /** Inline error text under a field. */
 function FieldError({ children }: { children: ReactNode }) {
-  return (
-    <p className="mt-1 font-body text-xs font-semibold text-red">{children}</p>
-  );
+  return <p className="mt-1 font-body text-xs font-semibold text-red">{children}</p>;
 }
 
 /**

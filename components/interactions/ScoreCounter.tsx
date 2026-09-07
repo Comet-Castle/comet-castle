@@ -34,7 +34,13 @@ interface Plus {
  * up and removes itself, so rapid points show a rising column. Decorative +
  * desktop-only, so it's kept out of the tab order and hidden from AT.
  */
-export function ScoreCounter({ active, enabled, score, scoreHits, animate = true }: ScoreCounterProps) {
+export function ScoreCounter({
+  active,
+  enabled,
+  score,
+  scoreHits,
+  animate = true,
+}: ScoreCounterProps) {
   // Keep the pill mounted through its retract animation (like PhysicsControls).
   const [exiting, setExiting] = useState(false);
   const exitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -63,9 +69,12 @@ export function ScoreCounter({ active, enabled, score, scoreHits, animate = true
   }, [active, animate]);
 
   // Clear any pending timer only on true unmount.
-  useEffect(() => () => {
-    if (exitTimer.current) clearTimeout(exitTimer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (exitTimer.current) clearTimeout(exitTimer.current);
+    },
+    [],
+  );
 
   // Floating "+1" stack. When `scoreHits` grows (and we're active), push one item
   // per new hit; each removes itself on animation end. Ignored under reduced
@@ -100,7 +109,9 @@ export function ScoreCounter({ active, enabled, score, scoreHits, animate = true
           className={`brick flex items-center gap-3 rounded-full bg-navy px-8 py-4 font-display text-4xl font-extrabold text-white ${anim}`}
           style={{ ["--sh" as string]: "var(--color-navy-shadow)" }}
         >
-          <span aria-hidden="true" className="text-yellow text-5xl leading-none">★</span>
+          <span aria-hidden="true" className="text-yellow text-5xl leading-none">
+            ★
+          </span>
           <span className="tabular-nums">{score}</span>
         </div>
 

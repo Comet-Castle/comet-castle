@@ -27,7 +27,11 @@ function escapeHtml(s: string): string {
 }
 
 /** Branded HTML page for no-JS submissions (success or error). */
-function htmlPage(ok: boolean, message: string, fieldErrors: Record<string, string>): Response {
+function htmlPage(
+  ok: boolean,
+  message: string,
+  fieldErrors: Record<string, string>,
+): Response {
   const title = ok ? "Thanks — message sent" : "Couldn't send your message";
   const detail = ok
     ? "<p>We&rsquo;ve got it. We reply within a day &mdash; usually much faster.</p>"
@@ -117,12 +121,17 @@ export async function POST(req: Request) {
   // 4) Turnstile (only when the secret is configured — optional in dev).
   const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
   if (turnstileSecret) {
-    const token = (body as Record<string, unknown>)[
-      "cf-turnstile-response"
-    ] as string | undefined;
-    const ok = token ? await verifyTurnstile(token, turnstileSecret, clientIp(req)) : false;
+    const token = (body as Record<string, unknown>)["cf-turnstile-response"] as
+      string | undefined;
+    const ok = token
+      ? await verifyTurnstile(token, turnstileSecret, clientIp(req))
+      : false;
     if (!ok) {
-      return respond(req, { ok: false, message: "Spam check failed — please retry." }, 400);
+      return respond(
+        req,
+        { ok: false, message: "Spam check failed — please retry." },
+        400,
+      );
     }
   }
 
@@ -166,14 +175,11 @@ async function verifyTurnstile(
   remoteip: string,
 ): Promise<boolean> {
   try {
-    const res = await fetch(
-      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ secret, response: token, remoteip }).toString(),
-      },
-    );
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ secret, response: token, remoteip }).toString(),
+    });
     const data = (await res.json().catch(() => ({}))) as { success?: boolean };
     return data.success === true;
   } catch {

@@ -5,7 +5,7 @@ The contact form (`POST /api/contact`) delivers submissions through the **Mailgu
 alignment that keeps mail out of spam.
 
 > Mailgun is already set up for this project — these notes are for reference, local dev, or a
-> fresh environment. See AGENTS §8 for the integration details.
+> fresh environment. See [`AGENTS.md` §8](../../AGENTS.md#8-environment-mailgun--anti-spam) for the integration details.
 
 ## 1. Add & verify a sending domain
 
@@ -17,12 +17,12 @@ mg.cometcastle.ca
 
 Mailgun returns DNS records to add at your DNS/registrar:
 
-| Record | Type  | Purpose                                            |
-| ------ | ----- | -------------------------------------------------- |
-| `txt`  | TXT   | SPF (`v=spf1 include:mailgun.org ~all`)            |
-| `<selector>._domainkey.mg…` | TXT/CNAME | DKIM signing                |
-| `mg…`  | CNAME | Tracking / DKIM (as Mailgun specifies)             |
-| `_dmarc.cometcastle.ca` | TXT | DMARC policy (`v=DMARC1; p=quarantine; …`)  |
+| Record                      | Type      | Purpose                                    |
+| --------------------------- | --------- | ------------------------------------------ |
+| `txt`                       | TXT       | SPF (`v=spf1 include:mailgun.org ~all`)    |
+| `<selector>._domainkey.mg…` | TXT/CNAME | DKIM signing                               |
+| `mg…`                       | CNAME     | Tracking / DKIM (as Mailgun specifies)     |
+| `_dmarc.cometcastle.ca`     | TXT       | DMARC policy (`v=DMARC1; p=quarantine; …`) |
 
 Add all of them and click **Verify** in Mailgun. Wait for DNS to propagate (minutes to hours).
 

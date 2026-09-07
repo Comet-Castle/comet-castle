@@ -58,7 +58,10 @@ export function Contact() {
                   </span>
                   {site.email}
                 </span>
-                <span aria-hidden="true" className="rounded-full bg-blue px-2.5 py-1 text-xl leading-none text-white shadow-[0_3px_0_var(--color-blue-shadow)]">
+                <span
+                  aria-hidden="true"
+                  className="rounded-full bg-blue px-2.5 py-1 text-xl leading-none text-white shadow-[0_3px_0_var(--color-blue-shadow)]"
+                >
                   →
                 </span>
               </a>

@@ -16,8 +16,15 @@ export interface ScreenshotBadgeProps {
  * ScreenshotBadge — small note over work previews clarifying that the embedded
  * preview is a static screenshot while offering a direct path to the live site.
  */
-export function ScreenshotBadge({ projectName, href, buildIn = false, buildDelay = 0 }: ScreenshotBadgeProps) {
-  const style = buildIn ? ({ animationDelay: `${buildDelay}s` } as CSSProperties) : undefined;
+export function ScreenshotBadge({
+  projectName,
+  href,
+  buildIn = false,
+  buildDelay = 0,
+}: ScreenshotBadgeProps) {
+  const style = buildIn
+    ? ({ animationDelay: `${buildDelay}s` } as CSSProperties)
+    : undefined;
   return (
     <a
       href={href}

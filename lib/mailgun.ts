@@ -12,9 +12,9 @@ import { site } from "@/lib/content";
 export function isMailgunConfigured(): boolean {
   return Boolean(
     process.env.MAILGUN_API_KEY &&
-      process.env.MAILGUN_DOMAIN &&
-      process.env.CONTACT_TO_EMAIL &&
-      process.env.CONTACT_FROM_EMAIL,
+    process.env.MAILGUN_DOMAIN &&
+    process.env.CONTACT_TO_EMAIL &&
+    process.env.CONTACT_FROM_EMAIL,
   );
 }
 
@@ -44,7 +44,10 @@ interface MailMessage {
  *  angle brackets) and cap length. The HTTP API mostly negates header injection,
  *  but this is belt-and-suspenders for the subject line. */
 function clean(s: string): string {
-  return s.replace(/[\r\n\t<>]/g, " ").trim().slice(0, 200);
+  return s
+    .replace(/[\r\n\t<>]/g, " ")
+    .trim()
+    .slice(0, 200);
 }
 
 /** Escape user-provided text before putting it in branded HTML email. */

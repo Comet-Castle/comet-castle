@@ -102,7 +102,11 @@ export function WaveComet() {
       className="pointer-events-none absolute bottom-0 left-0 right-0 z-[1] h-[72px]"
       aria-hidden="true"
     >
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio="none"
+        className="absolute inset-0 h-full w-full"
+      >
         <defs>
           {/* Left of the wipe edge → the incoming colour. */}
           <clipPath id="wave-left">

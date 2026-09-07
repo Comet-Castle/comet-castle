@@ -3,7 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { howWeBuild } from "@/lib/content";
 import { BuildBlock } from "@/components/ui/BuildBlock";
-import { useFinePointer, useMediaQuery, useReducedMotion } from "@/lib/hooks/useMediaQuery";
+import {
+  useFinePointer,
+  useMediaQuery,
+  useReducedMotion,
+} from "@/lib/hooks/useMediaQuery";
 
 /** Absolute start positions for the interactive stage (944px-wide, mockup-faithful). */
 const POSITIONS = [
@@ -101,8 +105,14 @@ export function BlockStage() {
 
       const move = (e: PointerEvent) => {
         if (!dragging) return;
-        const nx = Math.max(0, Math.min(stage.clientWidth - el.offsetWidth, ox + (e.clientX - sx)));
-        const ny = Math.max(0, Math.min(stage.clientHeight - el.offsetHeight, oy + (e.clientY - sy)));
+        const nx = Math.max(
+          0,
+          Math.min(stage.clientWidth - el.offsetWidth, ox + (e.clientX - sx)),
+        );
+        const ny = Math.max(
+          0,
+          Math.min(stage.clientHeight - el.offsetHeight, oy + (e.clientY - sy)),
+        );
         el.style.left = `${nx}px`;
         el.style.top = `${ny}px`;
       };
@@ -127,30 +137,56 @@ export function BlockStage() {
           const hO = Math.min(g.r, og.r) - Math.max(g.l, og.l); // horizontal overlap
           if (vO > 6) {
             let d = Math.abs(g.l - og.r);
-            if (d < TH && d < bestD) { bestD = d; snapL = og.r; snapT = og.t; snapped = true; }
+            if (d < TH && d < bestD) {
+              bestD = d;
+              snapL = og.r;
+              snapT = og.t;
+              snapped = true;
+            }
             d = Math.abs(g.r - og.l);
-            if (d < TH && d < bestD) { bestD = d; snapL = og.l - g.w; snapT = og.t; snapped = true; }
+            if (d < TH && d < bestD) {
+              bestD = d;
+              snapL = og.l - g.w;
+              snapT = og.t;
+              snapped = true;
+            }
           }
           if (hO > 6) {
             let d = Math.abs(g.t - og.b);
-            if (d < TH && d < bestD) { bestD = d; snapT = og.b; snapL = og.l; snapped = true; }
+            if (d < TH && d < bestD) {
+              bestD = d;
+              snapT = og.b;
+              snapL = og.l;
+              snapped = true;
+            }
             d = Math.abs(g.b - og.t);
-            if (d < TH && d < bestD) { bestD = d; snapT = og.t - g.h; snapL = og.l; snapped = true; }
+            if (d < TH && d < bestD) {
+              bestD = d;
+              snapT = og.t - g.h;
+              snapL = og.l;
+              snapped = true;
+            }
           }
         }
 
         el.style.transition =
           "transform .3s cubic-bezier(.2,1.6,.4,1), left .18s ease, top .18s ease";
         if (snapped) {
-          if (snapL != null) el.style.left = `${Math.max(0, Math.min(stage.clientWidth - g.w, snapL))}px`;
-          if (snapT != null) el.style.top = `${Math.max(0, Math.min(stage.clientHeight - g.h, snapT))}px`;
+          if (snapL != null)
+            el.style.left = `${Math.max(0, Math.min(stage.clientWidth - g.w, snapL))}px`;
+          if (snapT != null)
+            el.style.top = `${Math.max(0, Math.min(stage.clientHeight - g.h, snapT))}px`;
         } else {
           el.style.left = `${Math.round(g.l / 8) * 8}px`;
           el.style.top = `${Math.round(g.t / 8) * 8}px`;
         }
         el.style.transform = "rotate(0deg) scale(1)";
         el.animate(
-          [{ transform: "scale(1)" }, { transform: "scale(1.07)" }, { transform: "scale(1)" }],
+          [
+            { transform: "scale(1)" },
+            { transform: "scale(1.07)" },
+            { transform: "scale(1)" },
+          ],
           { duration: 320, easing: "ease" },
         );
       };

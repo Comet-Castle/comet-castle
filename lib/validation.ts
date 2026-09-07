@@ -8,10 +8,7 @@ export const contactSchema = z.object({
   name: z.string().min(1, "Please enter your name.").max(120),
   company: z.string().max(120).optional(),
   email: z.string().email("Please enter a valid email.").max(200),
-  message: z
-    .string()
-    .min(5, "Tell us a little more (at least 5 characters).")
-    .max(5000),
+  message: z.string().min(5, "Tell us a little more (at least 5 characters).").max(5000),
 
   /**
    * Honeypot — a visually-hidden field named to look legitimate. Humans leave

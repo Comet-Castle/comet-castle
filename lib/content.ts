@@ -50,9 +50,30 @@ export const nav = [
  * ➕ To add a site: copy one entry, edit the fields, save. Done.
  */
 export const projects: Project[] = [
-  { id: "concept-wraps", name: "Concept Wraps", tech: "WordPress", url: "conceptwraps.ca", accent: "blue", image: "/projects/concept-wraps.jpg" },
-  { id: "3d-vector", name: "3D Vector", tech: "WordPress", url: "3dvector.com", accent: "red", image: "/projects/3d-vector.jpg" },
-  { id: "adrian-bradley", name: "adrianbradley.ca", tech: "React", url: "adrianbradley.ca", accent: "yellow", image: "/projects/adrian-bradley.jpg" },
+  {
+    id: "concept-wraps",
+    name: "Concept Wraps",
+    tech: "WordPress",
+    url: "conceptwraps.ca",
+    accent: "blue",
+    image: "/projects/concept-wraps.jpg",
+  },
+  {
+    id: "3d-vector",
+    name: "3D Vector",
+    tech: "WordPress",
+    url: "3dvector.com",
+    accent: "red",
+    image: "/projects/3d-vector.jpg",
+  },
+  {
+    id: "adrian-bradley",
+    name: "adrianbradley.ca",
+    tech: "React",
+    url: "adrianbradley.ca",
+    accent: "yellow",
+    image: "/projects/adrian-bradley.jpg",
+  },
 ];
 
 /** Hero. `words` are the individually-tossable heading tokens (Phase 3). */
@@ -100,7 +121,8 @@ export const howWeBuild = {
   eyebrow: "How we build",
   heading: "Built with the right mix.",
   // lede is composed: prefix + <highlight> + suffix (lets us bold the middle).
-  ledePrefix: "A practical mix of platforms, hosting, and support. Every site is built by",
+  ledePrefix:
+    "A practical mix of platforms, hosting, and support. Every site is built by",
   ledeHighlight: "real web engineers",
   ledeSuffix: "using AI-assisted workflows and careful human review.",
   hint: "drag the pieces — shape the plan",
@@ -108,7 +130,12 @@ export const howWeBuild = {
     { id: "ai", title: "AI Tools", subtitle: "Human led", color: "ink" },
     { id: "you", title: "Client", subtitle: "Your vision", color: "cream" },
     { id: "nextjs", title: "Next.js", subtitle: "Modern speed", color: "blue" },
-    { id: "wordpress", title: "WordPress", subtitle: "Familiar & flexible", color: "yellow" },
+    {
+      id: "wordpress",
+      title: "WordPress",
+      subtitle: "Familiar & flexible",
+      color: "yellow",
+    },
     { id: "react", title: "React", subtitle: "App-fast & slick", color: "red" },
     { id: "hosting", title: "Hosting", subtitle: "Always on", color: "navyLight" },
     { id: "domains", title: "Domains", subtitle: "Sorted for you", color: "cream" },
@@ -129,7 +156,10 @@ export const contact = {
     name: { label: "Name", placeholder: "John Doe", autoComplete: "name" },
     company: { label: "Company", placeholder: "ACME Ltd", autoComplete: "organization" },
     email: { label: "Email", placeholder: "you@domain.com", autoComplete: "email" },
-    message: { label: "What are we building?", placeholder: "A few words about the idea…" },
+    message: {
+      label: "What are we building?",
+      placeholder: "A few words about the idea…",
+    },
   },
   submitLabel: "Send it → ✦",
 } as const;

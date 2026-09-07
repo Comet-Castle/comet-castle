@@ -1,7 +1,7 @@
 # Comet Castle — Build Plan
 
 Incremental, step-by-step plan. Each phase ends with a **runnable, reviewable** site and a
-checkpoint you can stop at. Read [`AGENTS.md`](./AGENTS.md) first for stack/conventions.
+checkpoint you can stop at. Read [`AGENTS.md`](../../../AGENTS.md) first for stack/conventions.
 
 > **Source of truth for design:** `reference/mockup.html` (bundled) and the readable
 > `reference/extracted.html`. Numbers quoted below come from the original JS — keep them in
@@ -9,9 +9,10 @@ checkpoint you can stop at. Read [`AGENTS.md`](./AGENTS.md) first for stack/conv
 
 > **Status (2026-07-05):** Phases 0–6 complete & committed — the full site builds clean and is
 > deploy-ready. Since then an ongoing **revision pass** (tracked in git history) has layered on
-> polish: the Matter.js hero physics + playground ([`docs/HERO_PHYSICS.md`](./docs/HERO_PHYSICS.md)),
+> polish: the Matter.js hero physics + playground ([`docs/features/hero-physics.md`](../../features/hero-physics.md)),
 > the SEO/OG pass, and Vercel Analytics + Speed Insights. Remaining real-world items: add Mailgun
-> + Turnstile keys at deploy time, and swap in real portfolio screenshots.
+>
+> - Turnstile keys at deploy time, and swap in real portfolio screenshots.
 
 Legend: ✅ acceptance gate · 🎨 design reference in `extracted.html` · ⚠️ flag/decision needed.
 
@@ -22,11 +23,12 @@ Legend: ✅ acceptance gate · 🎨 design reference in `extracted.html` · ⚠�
 **Goal:** a clean Next.js 16 app that runs, with the design system in place.
 
 **Tasks**
+
 1. Initialize the app: `npx create-next-app@latest . --ts --tailwind --app --eslint --no-src-dir --import-alias "@/*" --use-npm`. Accepts Next 16 / React 19 / Tailwind v4. (Done — see commit history.)
 2. Install deps: `npm i motion canvas-confetti zod mailgun.js` and `npm i -D @types/canvas-confetti server-only`.
 3. Wire **next/font** for `Baloo 2` (weights 700/800) and `Hanken Grotesk` (500/600/700) in `app/layout.tsx`; expose as CSS variables.
-4. Author `app/globals.css`: Tailwind v4 `@import "tailwindcss"` + `@theme` block defining all brand tokens (§AGENTS table), font families, the **brick shadow** as a reusable utility/effect, and base element styles (body bg/text, `scroll-behavior:smooth`, focus-visible ring).
-5. Create the directory skeleton from §AGENTS-3 (empty folders + `.gitkeep` where needed) and stub files for `lib/constants.ts`, `lib/content.ts`.
+4. Author `app/globals.css`: Tailwind v4 `@import "tailwindcss"` + `@theme` block defining all brand tokens, font families, the **brick shadow** as a reusable utility/effect, and base element styles (body bg/text, `scroll-behavior:smooth`, focus-visible ring).
+5. Create the directory skeleton from the component architecture docs (empty folders + `.gitkeep` where needed) and stub files for `lib/constants.ts`, `lib/content.ts`.
 6. Replace the scaffolded homepage with a minimal page rendering one `<Brick>` button and one `<SectionLabel>` to prove tokens work.
 7. Add `.env.example` with the Mailgun vars from README §Environment, `.prettierrc`, and configure ESLint for strict TS.
 8. Tidy: remove default Next assets, set favicon placeholder, add `metadata` defaults in `app/layout.tsx`.
@@ -44,10 +46,11 @@ Legend: ✅ acceptance gate · 🎨 design reference in `extracted.html` · ⚠�
 to static equivalents so we can review layout/copy first.
 
 **Tasks**
+
 1. **`lib/content.ts`** — centralize ALL hardcoded content: brand name/emails, nav links, hero
    copy + the tossable words, ticker words, the seven "how we build" blocks (label + subtitle +
    color), contact copy, footer copy. **Projects live in a typed, data-driven `projects` array
-   (see AGENTS §3 "Projects registry") so adding a site is a one-entry copy-paste** — the
+   (see [`content-management.md`](../../maintainability/content-management.md) "Portfolio registry") so adding a site is a one-entry copy-paste** — the
    carousel, grid fallback, dots, and auto-advance all derive from `projects.length`. Seed it
    with: `Concept Wraps` (WordPress, conceptwraps.ca, accent blue), `3D Vector` (WordPress,
    3dvector.store, accent red), `adrianbradley.ca` (React, accent yellow). Keep the mockup's CSS
@@ -55,6 +58,7 @@ to static equivalents so we can review layout/copy first.
 
    > **Copy is provisional (WIP).** Keep every string in `lib/content.ts`; mark undecided copy
    > with `// TODO(copy)` sentinels so it can be finalized later without touching components.
+
 2. **`components/ui/`** — finish primitives: `Brick` (variant by color, sizes `sm`/default, as
    `button` or `a`), `SectionLabel` (the `.cap` uppercase mono label with the ✦), `BrowserFrame`
    (the chrome shell reused by the carousel).
@@ -91,15 +95,16 @@ all copy matches the mockup. No animations yet — that's expected.
 **Goal:** the atmosphere and the carousel come alive; site feels premium.
 
 **Tasks**
+
 1. **`useReducedMotion`** hook (`lib/hooks/`) — wraps the OS preference; reused everywhere.
 2. **`SprinkleField`** — 🎨 `_setupSprinkles`. Floating low-opacity pills in brand colors behind
    Hero/HowWeBuild/Contact. Props: `count`, `colors`. Reduced motion → static/none.
 3. **`ScrollReveal`** — wrapper using Motion `whileInView` (`opacity`+`translateY`, optional
    bounce variant matching `bounceIn`). Replaces `data-reveal`.
-4. **`WaveComet`** — 🎨 `_setupWaveComet` (§AGENTS-7.2). SVG seam path from the `y(t)` formula,
+4. **`WaveComet`** — 🎨 `_setupWaveComet` (see [`interactions.md`](../../features/interactions.md)). SVG seam path from the `y(t)` formula,
    `stroke-dashoffset` draw + color cycling (blue/red/yellow, 2600ms draw / 900ms hold). Render in
    the Work divider. Reduced motion → static drawn seam, single color.
-5. **`WorkCarousel`** — 🎨 `_setupCarousels` (§AGENTS-7.3). Rebuild the desktop carousel with
+5. **`WorkCarousel`** — 🎨 `_setupCarousels` (see [`interactions.md`](../../features/interactions.md)). Rebuild the desktop carousel with
    Motion: the **splash wall** transition timeline (chrome out → wall sweep → slide swap → wall
    peel → chrome rebuild staggered → caption drops last), **URL pill typing**, traffic-light
    color shuffle, pagination dots, prev/next bricks, **auto-advance 4200ms**, pause-on-hover,
@@ -121,14 +126,15 @@ clicks pop confetti, scrolls reveal in. All disabled cleanly under reduced motio
 **Goal:** the two signature interactions: tossable hero words + drag/snap blocks.
 
 **Tasks**
-1. **`useTossPhysics` hook** — port `_setupHeroToss` (§AGENTS-7.1) as a framework-agnostic rAF
+
+1. **`useTossPhysics` hook** — port `_setupHeroToss` (now superseded by [`hero-physics.md`](../../features/hero-physics.md)) as a framework-agnostic rAF
    loop: per-word `{dx,dy,vx,vy,rot,vr,mode}`; modes idle/drag/fly/rest/return; gravity `G=2600`,
    restitution `REST=0.42`, floor/wall bounce with `FLOOR_PAD=8`; throw velocity from recent
    pointer history; scroll-coupling injects velocity when words are loose. **Comment the math.**
 2. **`TossHeading`** — client component wiring the hook to the `<h1>` words (from `content.ts`),
    with grab cursors, the "Rebuild the hero" button appearing once words are loose, and the hint
    swapping out. Reduced motion → static heading, no pointer drag.
-3. **`BlockStage`** — port `_setupBlocks` (§AGENTS-7.4) with Motion `drag` constrained to the
+3. **`BlockStage`** — port `_setupBlocks` (see [`interactions.md`](../../features/interactions.md)) with Motion `drag` constrained to the
    stage: raise z-index + scale + shadow on grab; on release snap to a neighbor edge within 50px
    or to an 8px grid; `snapPulse` feedback. Provide a **keyboard alternative** (arrow-key nudge)
    so it isn't pointer-only. Reduced motion → drag still works but no pulse/shadow flourish, or
@@ -146,6 +152,7 @@ drag blocks and they snap together. Both degrade correctly under reduced motion 
 **Goal:** the form actually sends email, with validation + anti-spam.
 
 **Tasks**
+
 1. **`lib/validation.ts`** — zod schema for the contact payload (`name`, `company?`, `email`
    email-shape, `message` min length) + a honeypot field.
 2. **`lib/mailgun.ts`** — `'server-only'` Mailgun client wrapper reading env vars; a
@@ -164,8 +171,8 @@ drag blocks and they snap together. Both degrade correctly under reduced motion 
    delivers to the inbox and that Turnstile validates.
 
 ⚠️ **Mailgun is configured** (domain + DNS verified) — we just integrate the API. For local dev,
-   drop the keys into `.env.local` when you have them; the route handler otherwise returns a
-   clearly-marked "not configured" state. Get the Turnstile site/secret pair from Cloudflare.
+drop the keys into `.env.local` when you have them; the route handler otherwise returns a
+clearly-marked "not configured" state. Get the Turnstile site/secret pair from Cloudflare.
 
 ✅ **Gate:** Submitting the form sends a real email; invalid input shows inline errors; honeypot
 silently absorbs bots; reduced-motion still shows a (non-animated) success state.
@@ -174,9 +181,10 @@ silently absorbs bots; reduced-motion still shows a (non-animated) success state
 
 ## Phase 5 — Accessibility & SEO hardening
 
-**Goal:** ship the quality bar defined in AGENTS §6 and a strong SEO surface.
+**Goal:** ship the quality bar defined in [`accessibility.md`](../../maintainability/accessibility.md) and a strong SEO surface.
 
 **Tasks**
+
 1. **A11y audit & fixes:** run keyboard-only and screen-reader passes; verify heading order,
    labels, landmarks; confirm every focus state is visible; ensure color contrast AA (check the
    muted greys `#6a6459`/`#8f8a7f`/`#b4aea1` on their backgrounds, bump if needed); mark
@@ -198,11 +206,12 @@ silently absorbs bots; reduced-motion still shows a (non-animated) success state
 **Goal:** production-ready on Vercel.
 
 **Tasks**
+
 1. **Bundle review:** ensure interactive components are islands, no server-only code leaks to
    client, Motion imported tree-shakeably. Check bundle with `@next/bundle-analyzer`.
 2. **Images/fonts:** confirm `next/font` self-hosts and subsets; any new raster art uses
    `next/image`; SVGs are inline or in `/public`.
-3. **`README.md`** finalize: setup, env, deploy notes, scripts. Add a short `docs/MAILGUN.md`
+3. **`README.md`** finalize: setup, env, deploy notes, scripts. Add a short `docs/operations/mailgun.md`
    walking through domain verification + env configuration.
 4. **Deploy checklist:** push to GitHub, import to Vercel, set env vars, verify build, submit the
    form in production, confirm email delivery, run production Lighthouse.
@@ -217,7 +226,7 @@ errors.
 
 - **Production domain:** `cometcastle.ca` (owned). Use as canonical URL + OG.
 - **Contact email:** `hello@cometcastle.ca` (live).
-- **Portfolio (data-driven registry, easy to extend):** `Concept Wraps` (WordPress, conceptwraps.ca), `3D Vector` (WordPress, 3dvector.store), `adrianbradley.ca` (React). _Harbour & Co and Northlight dropped._ See AGENTS §3 "Projects registry".
+- **Portfolio (data-driven registry, easy to extend):** `Concept Wraps` (WordPress, conceptwraps.ca), `3D Vector` (WordPress, 3dvector.store), `adrianbradley.ca` (React). _Harbour & Co and Northlight dropped._ See [`content-management.md`](../../maintainability/content-management.md).
 - **Mailgun:** already configured (domain + DNS verified). Integrate the API via env; dev can
   use a stub locally until real keys are added.
 - **Build decisions (locked):**

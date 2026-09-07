@@ -84,9 +84,7 @@ export function Brick({
 }: BrickProps) {
   const isOutline = variant === "outline";
   const shadowVar = isOutline ? "var(--color-navy-shadow)" : SHADOW[color];
-  const face = isOutline
-    ? "bg-cream text-navy border-[2.5px] border-navy"
-    : FILL[color];
+  const face = isOutline ? "bg-cream text-navy border-[2.5px] border-navy" : FILL[color];
 
   const classes = [
     "inline-flex items-center justify-center gap-2 font-display font-bold leading-none select-none no-underline cursor-pointer",

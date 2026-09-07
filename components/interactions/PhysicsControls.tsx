@@ -105,9 +105,12 @@ export function PhysicsControls({
   }, [active, animate]);
 
   // Clear any pending timer only on true unmount.
-  useEffect(() => () => {
-    if (exitTimer.current) clearTimeout(exitTimer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (exitTimer.current) clearTimeout(exitTimer.current);
+    },
+    [],
+  );
 
   const render = active || exiting;
   const phase: "in" | "out" = active ? "in" : "out";
@@ -116,9 +119,33 @@ export function PhysicsControls({
   // Build the control set. Actions fire once; toggles reflect on-state + show the
   // green check. Order top→bottom.
   const controls: Array<Control & { on: boolean; onClick?: () => void }> = [
-    { id: "bomb", accent: "red", icon: "bomb", label: "Drop a bomb", kind: "action", on: false, onClick: onBomb },
-    { id: "dials", accent: "blue", icon: "dials", label: "Show gravity & bounce", kind: "toggle", on: dialsActive, onClick: onToggleDials },
-    { id: "game", accent: "yellow", icon: "game", label: "Toggle game mode", kind: "toggle", on: gameActive, onClick: onToggleGame },
+    {
+      id: "bomb",
+      accent: "red",
+      icon: "bomb",
+      label: "Drop a bomb",
+      kind: "action",
+      on: false,
+      onClick: onBomb,
+    },
+    {
+      id: "dials",
+      accent: "blue",
+      icon: "dials",
+      label: "Show gravity & bounce",
+      kind: "toggle",
+      on: dialsActive,
+      onClick: onToggleDials,
+    },
+    {
+      id: "game",
+      accent: "yellow",
+      icon: "game",
+      label: "Toggle game mode",
+      kind: "toggle",
+      on: gameActive,
+      onClick: onToggleGame,
+    },
   ];
 
   return (
@@ -131,7 +158,8 @@ export function PhysicsControls({
           : "";
         // Stagger: circles enter top→bottom, and leave bottom→top so the panel
         // "peels" off the edge in reverse.
-        const delay = phase === "in" ? i * STAGGER : (controls.length - 1 - i) * (STAGGER * 0.6);
+        const delay =
+          phase === "in" ? i * STAGGER : (controls.length - 1 - i) * (STAGGER * 0.6);
         const isToggle = c.kind === "toggle";
         const on = isToggle && c.on;
 
@@ -164,7 +192,10 @@ export function PhysicsControls({
               <span
                 aria-hidden="true"
                 className={`brick pointer-events-none absolute right-0 flex h-9 w-9 items-center justify-center rounded-full text-base font-extrabold leading-none text-white ${animate ? "cc-pop-in" : ""}`}
-                style={{ background: "var(--color-green)", ["--sh" as string]: "#166b45" }}
+                style={{
+                  background: "var(--color-green)",
+                  ["--sh" as string]: "#166b45",
+                }}
               >
                 ✓
               </span>
@@ -196,7 +227,11 @@ function ControlIcon({ name }: { name: IconName }) {
           {/* round bomb + fuse spark */}
           <circle cx="10.5" cy="14.5" r="6.5" fill="currentColor" stroke="none" />
           <path d="M15 9 l2-2 M17 7 c1-2 3-2 3-4" />
-          <path d="M20 3 l0.4 0.9 1 0.4 -1 0.4 -0.4 0.9 -0.4 -0.9 -1 -0.4 1 -0.4z" fill="currentColor" stroke="none" />
+          <path
+            d="M20 3 l0.4 0.9 1 0.4 -1 0.4 -0.4 0.9 -0.4 -0.9 -1 -0.4 1 -0.4z"
+            fill="currentColor"
+            stroke="none"
+          />
         </svg>
       );
     case "dials":
@@ -212,10 +247,30 @@ function ControlIcon({ name }: { name: IconName }) {
       return (
         <svg {...common}>
           {/* gamepad */}
-          <rect x="2.5" y="8" width="19" height="9" rx="4.5" fill="currentColor" stroke="none" />
+          <rect
+            x="2.5"
+            y="8"
+            width="19"
+            height="9"
+            rx="4.5"
+            fill="currentColor"
+            stroke="none"
+          />
           <path d="M7 11.5 v3 M5.5 13 h3" stroke="var(--color-yellow-shadow)" />
-          <circle cx="16" cy="12" r="1.1" fill="var(--color-yellow-shadow)" stroke="none" />
-          <circle cx="18" cy="14" r="1.1" fill="var(--color-yellow-shadow)" stroke="none" />
+          <circle
+            cx="16"
+            cy="12"
+            r="1.1"
+            fill="var(--color-yellow-shadow)"
+            stroke="none"
+          />
+          <circle
+            cx="18"
+            cy="14"
+            r="1.1"
+            fill="var(--color-yellow-shadow)"
+            stroke="none"
+          />
         </svg>
       );
   }

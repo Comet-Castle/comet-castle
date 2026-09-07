@@ -19,7 +19,12 @@ export const COLORS = {
 } as const;
 
 /** Confetti burst palette (brand triad + ink). */
-export const CONFETTI_COLORS = [COLORS.blue, COLORS.red, COLORS.yellow, COLORS.navy] as const;
+export const CONFETTI_COLORS = [
+  COLORS.blue,
+  COLORS.red,
+  COLORS.yellow,
+  COLORS.navy,
+] as const;
 
 /** Animation timings ported from the mockup (see AGENTS §7). */
 export const TIMING = {

@@ -1,0 +1,14 @@
+.next/
+out/
+build/
+coverage/
+node_modules/
+package-lock.json
+tsconfig.tsbuildinfo
+.env*
+public/*.png
+public/*.jpg
+public/*.jpeg
+public/*.gif
+public/*.webp
+reference/

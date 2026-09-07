@@ -3,7 +3,7 @@
 > Reference for the hero word-toss interaction and the "physics playground" layered
 > on top of it. Shipped (revision 14 + playground). This is the durable spec; the
 > earlier investigation notes and the build checklist have been retired now that the
-> work is complete. Engine: [`lib/hooks/useTossPhysics.ts`](../lib/hooks/useTossPhysics.ts).
+> work is complete. Engine: [`lib/hooks/useTossPhysics.ts`](../../lib/hooks/useTossPhysics.ts).
 
 ## What it is
 
@@ -12,16 +12,16 @@ throwable rigid bodies driven by **Matter.js**. The DOM words are the visual lay
 each physics tick reads the body's position/angle and writes `translate(...) rotate(...)`
 to the matching `<span>`. Under `prefers-reduced-motion` or on touch (`pointer: coarse`)
 the hook no-ops and the heading is plain static text (the accessible baseline; see
-AGENTS §6). Gate: the `enabled` flag passed into the hook.
+[`AGENTS.md` §6](../../AGENTS.md#6-accessibility-required)). Gate: the `enabled` flag passed into the hook.
 
 ## Engine architecture
 
 - **One dynamic body per `[data-toss-word]`** — a chamfered rectangle. Static viewport
   walls, plus one static body mirroring every element marked `[data-toss-collider]`.
 - **Page-coordinate space.** The whole sim runs in document coords (viewport client rect
-  + scroll offset). Word "homes", the walls (repositioned each tick), and colliders all
-  live there, so words follow the page as it scrolls: grabbing a word while scrolled keeps
-  it under the cursor, and a toss settles at the bottom of the *current* view.
+  - scroll offset). Word "homes", the walls (repositioned each tick), and colliders all
+    live there, so words follow the page as it scrolls: grabbing a word while scrolled keeps
+    it under the cursor, and a toss settles at the bottom of the _current_ view.
 - **Visual-ink fit.** A canvas pixel-scan showed the glyph ink sits in the band ≈[0.05,
   0.80] of the element box (Baloo 2's line box adds slack above the caps and a gap below
   the baseline). The body is sized/centered to that band so a resting word sits on its
@@ -63,11 +63,11 @@ retracts on rebuild. Each control's inline SVG icon lives in that file. Wiring i
 `components/sections/Hero.tsx`; tuning constants live in `lib/constants.ts` (`GAME`,
 `PLAYGROUND`), animations in `app/globals.css` (all in the reduced-motion opt-out list).
 
-| Control | Type   | Behavior |
-| ------- | ------ | -------- |
+| Control  | Type   | Behavior                                                                                                                                                                                                                                                                    |
+| -------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 💣 Bomb  | action | Drops a **real Matter body** (`BombDrop.tsx` mirrors it): falls + tumbles under gravity, is grabbable/throwable like a word (fuse pauses while held), rests, then after `BOMB_FUSE_MS` detonates — blasting words radially away (words stay whole) with a flash + confetti. |
-| 🎛️ Dials | toggle | Shows/hides the gravity + bounce sliders (`PhysicsSliders.tsx`), hidden by default. Offset left so the expanded tray doesn't overlap the game button. |
-| 🎮 Game  | toggle | Non-persistent score game (below). |
+| 🎛️ Dials | toggle | Shows/hides the gravity + bounce sliders (`PhysicsSliders.tsx`), hidden by default. Offset left so the expanded tray doesn't overlap the game button.                                                                                                                       |
+| 🎮 Game  | toggle | Non-persistent score game (below).                                                                                                                                                                                                                                          |
 
 **Toggle affordance:** an enabled toggle slides left (`translateX(-44px)`, elastic) and pops
 in a brand-green brick check badge — radio-style "on" marker.

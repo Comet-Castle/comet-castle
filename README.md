@@ -8,7 +8,7 @@ content (no CMS). The contact form is powered by the **Mailgun API**. Built to d
 **Vercel**.
 
 **Production domain:** <https://cometcastle.ca> · **Contact:** hello@cometcastle.ca ·
-**Portfolio:** Concept Wraps, 3D Vector, adrianbradley.ca (data-driven — see AGENTS §3 to add more).
+**Portfolio:** Concept Wraps, 3D Vector, adrianbradley.ca (data-driven — see [`docs/maintainability/content-management.md`](./docs/maintainability/content-management.md) to add more).
 
 ## Quick start
 
@@ -25,18 +25,18 @@ Copy `.env.example` to `.env.local` and fill in your Mailgun credentials:
 cp .env.example .env.local
 ```
 
-| Variable              | Description                                  |
-| --------------------- | -------------------------------------------- |
-| `MAILGUN_API_KEY`     | Mailgun private API key (`key-...`)          |
-| `MAILGUN_DOMAIN`      | Verified sending domain (`mg.example.com`)   |
-| `MAILGUN_HOST`         | Optional — `https://api.eu.mailgun.net` for EU accounts (US default) |
-| `CONTACT_TO_EMAIL`    | Inbox that receives submissions              |
-| `CONTACT_FROM_EMAIL`  | `Comet Castle <hello@yourdomain.com>`        |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile **site key** (public; renders the widget) |
-| `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile **secret** (server-side verification) |
+| Variable                         | Description                                                          |
+| -------------------------------- | -------------------------------------------------------------------- |
+| `MAILGUN_API_KEY`                | Mailgun private API key (`key-...`)                                  |
+| `MAILGUN_DOMAIN`                 | Verified sending domain (`mg.example.com`)                           |
+| `MAILGUN_HOST`                   | Optional — `https://api.eu.mailgun.net` for EU accounts (US default) |
+| `CONTACT_TO_EMAIL`               | Inbox that receives submissions                                      |
+| `CONTACT_FROM_EMAIL`             | `Comet Castle <hello@yourdomain.com>`                                |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile **site key** (public; renders the widget)       |
+| `TURNSTILE_SECRET_KEY`           | Cloudflare Turnstile **secret** (server-side verification)           |
 
-> See [`docs/MAILGUN.md`](./docs/MAILGUN.md) for Mailgun domain setup. In dev with no keys
-> set, the form logs submissions and skips Turnstile (see AGENTS §8).
+> See [`docs/operations/mailgun.md`](./docs/operations/mailgun.md) for Mailgun domain setup.
+> In dev with no keys set, the form logs submissions and skips Turnstile (see `AGENTS.md` §8).
 
 ## Project layout
 
@@ -55,11 +55,14 @@ reference/    # Original mockup (source of truth for design)
 
 ## Documentation
 
-- [`AGENTS.md`](./AGENTS.md) — project conventions, stack, and how to work in this repo.
-- [`PLAN.md`](./PLAN.md) — the incremental build plan (Phases 0–6, all complete).
-- [`docs/HERO_PHYSICS.md`](./docs/HERO_PHYSICS.md) — the Matter.js hero word-toss + physics
-  playground: engine architecture, how to add a collider, and the control/hook API.
-- [`docs/MAILGUN.md`](./docs/MAILGUN.md) — Mailgun domain verification & env configuration.
+- [`docs/README.md`](./docs/README.md) — documentation map and organization rules.
+- [`AGENTS.md`](./AGENTS.md) — agent-facing project conventions and repo operating manual.
+- [`docs/brand/`](./docs/brand/) — design language, brand tokens, motion principles, and voice.
+- [`docs/maintainability/`](./docs/maintainability/) — coding practices, component structure, and tooling.
+- [`docs/plans/`](./docs/plans/) — active/planned/implemented/archived plan workflow.
+- [`docs/seo/`](./docs/seo/) — SEO metadata, content, and structured-data practices.
+- [`docs/features/hero-physics.md`](./docs/features/hero-physics.md) — the Matter.js hero word-toss + physics playground.
+- [`docs/operations/mailgun.md`](./docs/operations/mailgun.md) — Mailgun domain verification & env configuration.
 
 ## Performance & accessibility
 
@@ -93,9 +96,12 @@ reference/    # Original mockup (source of truth for design)
 
 ## Scripts
 
-| Command           | Description                          |
-| ----------------- | ------------------------------------ |
-| `npm run dev`     | Start the dev server                 |
-| `npm run build`   | Production build                     |
-| `npm run start`   | Run the production build             |
-| `npm run lint`    | ESLint                               |
+| Command                | Description                                   |
+| ---------------------- | --------------------------------------------- |
+| `npm run dev`          | Start the dev server                          |
+| `npm run build`        | Production build using Next's webpack builder |
+| `npm run start`        | Run the production build                      |
+| `npm run lint`         | Run ESLint                                    |
+| `npm run format`       | Format supported files with Prettier          |
+| `npm run format:check` | Check Prettier formatting without writing     |
+| `npm run check`        | Run format check, lint, and production build  |

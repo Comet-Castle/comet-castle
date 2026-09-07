@@ -3,7 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { Bodies, Body, Composite, Constraint, Engine, Events, Vector } from "matter-js";
-import type { Body as MatterBody, Constraint as MatterConstraint, IEventCollision } from "matter-js";
+import type {
+  Body as MatterBody,
+  Constraint as MatterConstraint,
+  IEventCollision,
+} from "matter-js";
 import { GAME } from "@/lib/constants";
 
 export interface UseTossPhysicsResult {
@@ -353,7 +357,10 @@ export function useTossPhysics(
     // --- Viewport walls (static) -------------------------------------------
     // Four static bodies just outside the padded viewport. Recentered on resize.
     const mkWall = () => {
-      const b = Bodies.rectangle(0, 0, 10, 10, { isStatic: true, restitution: RESTITUTION });
+      const b = Bodies.rectangle(0, 0, 10, 10, {
+        isStatic: true,
+        restitution: RESTITUTION,
+      });
       Composite.add(world, b);
       return b;
     };
@@ -457,10 +464,23 @@ export function useTossPhysics(
           r.top + r.height / 2 + scrollY(),
           r.width,
           r.height,
-          { label: "toss-collider", isStatic: true, chamfer: { radius: 16 }, restitution: RESTITUTION },
+          {
+            label: "toss-collider",
+            isStatic: true,
+            chamfer: { radius: 16 },
+            restitution: RESTITUTION,
+          },
         );
         Composite.add(world, body);
-        const collider: Collider = { el, body, baseW: r.width, baseH: r.height, curW: r.width, curH: r.height, lastPopAt: 0 };
+        const collider: Collider = {
+          el,
+          body,
+          baseW: r.width,
+          baseH: r.height,
+          curW: r.width,
+          curH: r.height,
+          lastPopAt: 0,
+        };
         colliders.push(collider);
         colliderByBody.set(body, collider);
       });
@@ -485,8 +505,16 @@ export function useTossPhysics(
       if (now - c.lastPopAt < GAME.hitPopCooldownMs) return;
       c.lastPopAt = now;
       c.el.animate(
-        [{ transform: "scale(1)" }, { transform: `scale(${GAME.hitPopScale})` }, { transform: "scale(1)" }],
-        { duration: GAME.hitPopMs, easing: "cubic-bezier(.2,1.6,.4,1)", composite: "add" },
+        [
+          { transform: "scale(1)" },
+          { transform: `scale(${GAME.hitPopScale})` },
+          { transform: "scale(1)" },
+        ],
+        {
+          duration: GAME.hitPopMs,
+          easing: "cubic-bezier(.2,1.6,.4,1)",
+          composite: "add",
+        },
       );
     };
 
@@ -527,7 +555,10 @@ export function useTossPhysics(
     const cleanups: Array<() => void> = [];
 
     /** Page-space cursor point for a pointer event. */
-    const pagePt = (e: PointerEvent) => ({ x: e.clientX + scrollX(), y: e.clientY + scrollY() });
+    const pagePt = (e: PointerEvent) => ({
+      x: e.clientX + scrollX(),
+      y: e.clientY + scrollY(),
+    });
 
     words.forEach((w) => {
       const el = w.el;
@@ -670,7 +701,10 @@ export function useTossPhysics(
         dy /= dist;
         const falloff = Math.max(0.15, 1 - dist / BLAST_RADIUS);
         const power = BLAST_IMPULSE * falloff;
-        Body.setVelocity(b, { x: b.velocity.x + dx * power, y: b.velocity.y + dy * power });
+        Body.setVelocity(b, {
+          x: b.velocity.x + dx * power,
+          y: b.velocity.y + dy * power,
+        });
         Body.setAngularVelocity(b, b.angularVelocity + (Math.random() * 0.3 - 0.15));
       }
       syncLooseUI();
@@ -691,7 +725,15 @@ export function useTossPhysics(
         collisionFilter: { category: CAT_BOMB, mask: CAT_STATIC | CAT_WORD | CAT_BOMB },
       });
       Composite.add(world, body);
-      activeBomb = { body, restMs: BOMB_FUSE_MS, restedAt: 0, detonated: false, drag: null, pointerId: null, hist: [] };
+      activeBomb = {
+        body,
+        restMs: BOMB_FUSE_MS,
+        restedAt: 0,
+        detonated: false,
+        drag: null,
+        pointerId: null,
+        hist: [],
+      };
     };
 
     /** Advance the bomb each tick: detect rest, run the fuse, then detonate. The
@@ -892,9 +934,16 @@ export function useTossPhysics(
         // Shortest angular distance to 0, in (-π, π].
         let da = -b.angle;
         da = Math.atan2(Math.sin(da), Math.cos(da));
-        Body.setPosition(b, { x: b.position.x + dx * RETURN_LERP, y: b.position.y + dy * RETURN_LERP });
+        Body.setPosition(b, {
+          x: b.position.x + dx * RETURN_LERP,
+          y: b.position.y + dy * RETURN_LERP,
+        });
         Body.setAngle(b, b.angle + da * RETURN_LERP);
-        if (Math.abs(dx) < RETURN_POS_EPS && Math.abs(dy) < RETURN_POS_EPS && Math.abs(da) < RETURN_ANG_EPS) {
+        if (
+          Math.abs(dx) < RETURN_POS_EPS &&
+          Math.abs(dy) < RETURN_POS_EPS &&
+          Math.abs(da) < RETURN_ANG_EPS
+        ) {
           Body.setPosition(b, { x: w.homeX, y: w.homeY });
           Body.setAngle(b, 0);
           w.mode = "idle";
@@ -943,7 +992,10 @@ export function useTossPhysics(
       // is already beneath it would fall forever and inflate the page infinitely.
       // Clamp any such body back to the floor and kill its downward velocity.
       {
-        const floorLine = Math.min(scrollY() + window.innerHeight - WALL_PAD, docHeight0 - WALL_PAD);
+        const floorLine = Math.min(
+          scrollY() + window.innerHeight - WALL_PAD,
+          docHeight0 - WALL_PAD,
+        );
         for (const w of words) {
           if (w.mode === "idle" || w.mode === "return" || w.drag) continue;
           const b = w.body;
